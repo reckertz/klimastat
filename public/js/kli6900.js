@@ -430,6 +430,14 @@
         return width;
     };
 
+    kli6900.getHtmlFromDOM = async function (pageid) {
+        // pageid steht als id für ein DOM-Element mit children
+
+
+    }
+
+
+
     kli6900.copyHtml2Clipboard = function (windowContent) {
 
         let blobarray = [];

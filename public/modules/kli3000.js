@@ -105,9 +105,6 @@ $(document).on("click", "button.topicselectiondone", async function (evt) {
     kli6900.scrollTop(target);
 });
 
-
-
-
 async function showThemeSelection() {
     return new Promise(function (resolve, reject) {
         let containerid = "themes" + (Math.floor(Math.random() * 1000000) + 1000000);
@@ -164,12 +161,6 @@ async function showThemeSelection() {
                         html: topic[0]
                     }))
                 );
-            /*    
-            button.on("click", function () {
-                        // Auswahl bestätigen
-                        resolve(topic);
-                    });
-                */
         });
         let target = $("div.row.themescontainer")[0];
         kli6900.scrollTop(target);

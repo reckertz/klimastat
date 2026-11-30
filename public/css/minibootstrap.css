@@ -88,3 +88,70 @@
     cursor: not-allowed;
     pointer-events: none;
 }
+
+.config-dialog {
+    box-sizing: border-box;
+    width: min(440px, 94vw);
+    max-height: 90dvh;
+    overflow-y: auto;
+
+    padding: 16px;
+    border: 1px solid #bbb;
+    border-radius: 12px;
+
+    background: white;
+    color: #222;
+
+    box-shadow: 0 8px 30px #0003;
+}
+
+.config-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.config-dialog h3 {
+    margin: 0 0 16px;
+}
+
+.config-dialog fieldset {
+    min-width: 0;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.config-dialog legend {
+    padding: 0 6px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.config-dialog label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.config-dialog input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    accent-color: #2878b5;
+}
+
+.config-dialog footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.config-dialog button {
+    min-height: 44px;
+    padding: 8px 16px;
+}

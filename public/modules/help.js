@@ -117,7 +117,6 @@ function createHelp(args = {}) {
         copy.setAttribute("aria-label", "Copy");
         copy.addEventListener("click", async function () {
             if ($(this).dataset.action === "helpcopy") {
-
                 try {
                     await navigator.clipboard.writeText(html);
                 } catch (err) { };

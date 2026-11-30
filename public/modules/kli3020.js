@@ -1,6 +1,11 @@
 /**
  * kli3020.js Module für die Topics einer location
  */
+import { createConfigDialog } from "/modules/configDialog.js";
+const configDialog = createConfigDialog();
+
+let htmlexport = await import("/modules/htmlexport.js");
+
 
 let oksign = "&#10003;"; // Haken "✓" oder &#x25CB;
 let cancelsign = "&#10005;"; // x oder &#x25CF;
@@ -31,9 +36,7 @@ let methodShades = {
     ext: 0
 };
 
-
 function createLocation() {
-
     //let parms = [title, function, datasource, variable, method, altmethod1, altmethod2, hydevar]
     let topicParms1 = [
         ["Zeitreihe", addStandardPage, "yeardata", "TMAX", "avg", "max", "min"],
@@ -552,11 +555,41 @@ function createLocation() {
             }),
             $("<button>", {
                 html: "&#10515;",
-                title: "Download",
+                class: "helpdownload",
+                title: "Help2Clipboard",
                 topic: topic,
                 pageid: pageid,
                 "data-action": "download"
             }),
+            $("<button>", {
+                html: "&#10697;",   // &#10515;&#10515;",
+                class: "datadownload",
+                title: "Data2Clipboard",
+                topic: topic,
+                pageid: pageid,
+                "data-action": "download"
+            }),
+
+            $("<button>", {
+                html: "&#x2197;",   // "&#9881;",
+                class: "datanewwindow",
+                title: "Data New Window",
+                topic: topic,
+                pageid: pageid,
+                "data-action": "newwindow"
+            }),
+
+
+            // Einstellungen	⚙	U+2699	&#9881;
+            $("<button>", {
+                html: "&#9881;",
+                class: "dataparameters",
+                title: "Parameters",
+                topic: topic,
+                pageid: pageid,
+                "data-action": "parameters"
+            }),
+
             /*
             $("<button>", {
                 html: "&#8942;",
@@ -608,11 +641,18 @@ function createLocation() {
     }
 
     $(document).on("click", ".datamenu", async function (evt) {
-        if ($(this).dataset.action === "helpcopy") {
-
+        if ($(this)[0].dataset.action === "helpcopy") {
             try {
-                await navigator.clipboard.writeText(html);
-            } catch (err) { };
+
+                let $parent = $(this).closest("article");
+                let topic = $parent.attr("data-helpkey");
+                let helpdom = await help.get(topic);
+                let html = helpdom.innerHTML;
+                await kli6900.copyHtml2Clipboard(html);
+                //await navigator.clipboard.writeText(html);
+            } catch (err) {
+                console.log(err.stack);
+            };
         }
     });
 
@@ -1469,31 +1509,6 @@ function createLocation() {
                         title: crit + " " + value
                     }));
             }
-            // Postprocessing methods für P0,P1,P2 mit visibility "hidden" oder "visible"
-            if (crit === "methods") {
-                for (let pparms of [["P0", 1950, 1979], ["P1", 1970, 1999], ["P2", 1990, 2019]]) {
-                    let [period, pfromyear, ptoyear] = pparms;
-                    let fromind = pfromyear - fromyear;
-                    let toind = ptoyear - fromyear;
-                    $("#" + containerid)
-                        .append($("<button/>", {
-                            class: "btn btn-sm btn-success datasetfilter " + datasetclass,
-                            css: {
-                                visibility: "hidden",
-                                margin: "5px",
-                                padding: "0px"
-                            },
-                            canvasid: canvasid,
-                            varname: crit.substring(0, crit.length - 1),
-                            varvalue: period,
-                            fromyear: pfromyear,
-                            toyear: ptoyear,
-                            html: "<span>" + oksign + "</span><span> " + period + "</span>",
-                            title: "Auswertung Verdichtung auf 30 Jahre",
-                            title: crit + " " + period
-                        }));
-                }
-            }
         }
         // Sonderabwicklung stations
         let values = Object.keys(vcontrol["stations"])
@@ -1735,159 +1750,6 @@ function createLocation() {
     };
 
 
-    function showScienceButtons(containerid, scienceClass, canvasid, graph, variables, hydevar, vcontrol) {
-        let pparms = [["P0", 1950, 1979], ["P1", 1970, 1999], ["P2", 1990, 2019]];
-        // detect leading variable und hydevar
-        let action = "";
-        if (typeof variables !== "undefined" && variables !== null &&
-            Array.isArray(variables) && variables.length > 0 && variables[0] === "topics") {
-            // case topics/topic    
-            action = "topic";
-        } else if (typeof hydevar !== "undefined" && hydevar !== null) {
-            // case hydevar
-            leading.hydevar = hydevar;
-            action = "hydevar";
-        } else {
-            // case classic variable
-            action = "variable";
-        }
-        console.log("action", action);
-        // Extremwerte und damit extrem-datasets für leadvariable bestimmen.
-        // minmax mit <attributename>: min:..., max:...
-        let minmax = {};
-        let ind = -1;
-        for (let dataset of graph.data.datasets) {
-            ind++;  // ab 0
-            if (typeof dataset.custom === "undefined" && dataset.data.length === 70) {
-                let erg = kli6900.getTrivial(dataset.data, false, false);
-                dataset.custom = Object.assign({}, erg);
-            } else if (typeof dataset.custom === "undefined" && dataset.data.length === 2) {
-                let data = [];
-                if (typeof dataset.data[0].y !== "undefined") {
-                    data.push(dataset.data[0].y);
-                }
-                if (typeof dataset.data[1].y !== "undefined") {
-                    data.push(dataset.data[1].y);
-                }
-                let erg = kli6900.getTrivial(data, false, false);
-                dataset.custom = Object.assign({}, erg);
-            }
-            if (action === "topic") {
-                // es könnte mehrere topics in einem Chart geben
-                let attributename = dataset.topic;
-                let avg = dataset.custom.avg;
-                if (avg === null) {
-                    continue;
-                }
-                if (typeof minmax[attributename] === "undefined") {
-                    minmax[attributename] = {
-                        min: null,
-                        imin: null,
-                        max: null,
-                        imax: null
-                    }
-                }
-                if (minmax[attributename].min === null) {
-                    minmax[attributename].min = avg;
-                    minmax[attributename].imin = ind;
-                } else if (minmax[attributename].min > avg) {
-                    minmax[attributename].min = avg;
-                    minmax[attributename].imin = ind;
-                }
-
-                if (minmax[attributename].max === null) {
-                    minmax[attributename].max = avg;
-                    minmax[attributename].imax = ind;
-                } else if (minmax[attributename].max < avg) {
-                    minmax[attributename].max = avg;
-                    minmax[attributename].imax = ind;
-                }
-            }
-
-        }
-        if (action === "topic") {
-            let topics = Object.keys(minmax);
-            for (let topic of topics) {
-                let topicdata = minmax[topic];
-                $("#" + containerid)
-                    .append($("<button/>", {
-                        class: "btn btn-sm btn-info datasetscience",
-                        css: {
-                            margin: "5px",
-                            padding: "0px"
-                        },
-                        canvasid: canvasid,
-                        action: action,
-                        parms: JSON.stringify(topicdata),
-                        phase: "1",
-                        html: "1 " + topic,
-                        title: "min und max " + topic + " raw data",
-                    }));
-                $("#" + containerid)
-                    .append($("<button/>", {
-                        class: "btn btn-sm btn-info datasetscience",
-                        css: {
-                            margin: "5px",
-                            padding: "0px"
-                        },
-                        canvasid: canvasid,
-                        action: action,
-                        parms: JSON.stringify(topicdata),
-                        phase: "2",
-                        html: "2 ",
-                        title: "min und max " + topic + " horizontal 30-year buckets",
-                    }));
-                $("#" + containerid)
-                    .append($("<button/>", {
-                        class: "btn btn-sm btn-info datasetscience",
-                        css: {
-                            margin: "5px",
-                            padding: "0px"
-                        },
-                        canvasid: canvasid,
-                        action: action,
-                        parms: JSON.stringify(topicdata),
-                        phase: "3",
-                        html: "3 ",
-                        title: "min und max " + topic + " gradients 30-year buckets",
-                    }));
-                $("#" + containerid)
-                    .append($("<button/>", {
-                        class: "btn btn-sm btn-info datasetscience",
-                        css: {
-                            margin: "5px",
-                            padding: "0px"
-                        },
-                        canvasid: canvasid,
-                        action: action,
-                        parms: JSON.stringify(topicdata),
-                        phase: "4",
-                        html: "4 ",
-                        title: "min und max " + topic + " regression",
-                    }));
-            }
-        }
-        console.log(minmax);
-        /*
-         $("#" + containerid)
-             .append($("<button/>", {
-                 class: "btn btn-sm btn-success datasetfilter " + datasetclass,
-                 css: {
-                     visibility: "hidden",
-                     margin: "5px",
-                     padding: "0px"
-                 },
-                 canvasid: canvasid,
-                 varname: crit.substring(0, crit.length - 1),
-                 varvalue: period,
-                 fromyear: pfromyear,
-                 toyear: ptoyear,
-                 html: "<span>" + oksign + "</span><span> " + period + "</span>",
-                 title: "Auswertung Verdichtung auf 30 Jahre",
-                 title: crit + " " + period
-             }));
-         */
-    }
     $(document).on("click", ".datasetscience", function (evt) {
         evt.preventDefault();
         let canvasid = $(this).attr("canvasid");
@@ -2016,10 +1878,6 @@ function createLocation() {
                         }
                     }
                 }
-
-
-
-
                 graph.update("none");
             }
         }
@@ -2308,6 +2166,12 @@ function createLocation() {
         let toyear = 2019;
         let graph = Chart.getChart(canvasid);
 
+        // container für die neuen Buttons anlegen
+        $("#" + pageid + "buttonslabels")
+            .after($("<div/>", {
+                id: pageid + "newbuttons",
+                style: "width: 100%;",
+            }));
         // bereinigen berechnete Daten reg, regper, 
         let idels = 0;
         for (let i = graph.data.datasets.length - 1; i >= 0; i--) {
@@ -2384,9 +2248,95 @@ function createLocation() {
                 graph.data.datasets[i].period = "P*";
             }
         }
+
+        for (let variable of crits.variable) {
+            // Erzeugung vier Buttons je variable (variable kann auch topic sein)
+            let parts = variable.split("_");
+            if (!["TMAX", "TMIN", "PRCP", "SNWD", "SNOW", "DTR"].includes(parts[0])) {
+                continue;
+            }
+            for (let ivar = 0; ivar < 4; ivar++) {
+                let html = "";
+                if (ivar === 0) {
+                    html += variable + " ";
+                }
+                html += (ivar + 1);
+                $("#" + pageid + "newbuttons")
+                    .append($("<button/>", {
+                        class: "btn btn-sm btn-secondary datascience datasetclass" + $page.attr("data-colindex"),
+                        canvasid: canvasid,
+                        varname: "variable",
+                        varvalue: variable,
+                        ivar: ivar,
+                        title: "variable" + " " + variable + " " + ivar,
+                        style: "margin: 5px; padding: 0px;",
+                        html: html,
+                        click: function (evt) {
+                            evt.preventDefault();
+                            evt.stopImmediatePropagation();
+                            evt.stopPropagation();
+                            let canvasid = $(this).attr("canvasid");
+                            let graph = Chart.getChart(canvasid);
+                            let varname = $(this).attr("varname");
+                            let variable = $(this).attr("varvalue");
+                            let ivar = $(this).attr("ivar");
+                            if (ivar === "0") {
+                                // raw minmax anzeige
+                                let idata = -1;
+                                for (let dataset of graph.data.datasets) {
+                                    idata++;
+                                    if (dataset.variable === variable && ["avg", "kum", "ext"].includes(dataset.method)) {
+                                        graph.setDatasetVisibility(idata, true);
+                                    } else {
+                                        graph.setDatasetVisibility(idata, false);
+                                    }
+                                }
+                            } else if (ivar === "1") {
+                                // komplette Regression
+                                let idata = -1;
+                                for (let dataset of graph.data.datasets) {
+                                    idata++;
+                                    if (dataset.variable === variable && ["avg_reg", "kum_reg", "ext_reg"].includes(dataset.method) &&
+                                        ["min", "max"].includes(dataset.minmax)) {
+                                        graph.setDatasetVisibility(idata, true);
+                                    } else {
+                                        graph.setDatasetVisibility(idata, false);
+                                    }
+                                }
+                            } else if (ivar === "2") {
+                                // Perioden Regression
+                                let idata = -1;
+                                for (let dataset of graph.data.datasets) {
+                                    idata++;
+                                    if (dataset.variable === variable && ["avg_regper", "kum_regper", "ext_regper"].includes(dataset.method) &&
+                                        ["min", "max"].includes(dataset.minmax)) {
+                                        graph.setDatasetVisibility(idata, true);
+                                    } else {
+                                        graph.setDatasetVisibility(idata, false);
+                                    }
+                                }
+                            } else if (ivar === "3") {
+                                // Perioden Regression
+                                let idata = -1;
+                                for (let dataset of graph.data.datasets) {
+                                    idata++;
+                                    if (dataset.variable === variable && ["avg_avgper", "kum_avgper", "ext_avgper"].includes(dataset.method) &&
+                                        ["min", "max"].includes(dataset.minmax)) {
+                                        graph.setDatasetVisibility(idata, true);
+                                    } else {
+                                        graph.setDatasetVisibility(idata, false);
+                                    }
+                                }
+                            }
+                            graph.update("none");
+                        }
+                    }));
+            }
+        }
+
         // Fallunterscheidung
         crits.minmax = {}
-        if (crits.check.includes("data") || crits.check.includes("topics")) {
+        if (crits.check.includes("data") || crits.check.includes("topic")) {
             // raw data
             for (let i = 0; i < graph.data.datasets.length; i++) {
                 let dataset = graph.data.datasets[i];
@@ -2403,6 +2353,17 @@ function createLocation() {
                     }
                 }
                 let stationkey = dataset.source + "_" + dataset.stationid;
+                if (typeof dataset.custom === "undefined") {
+                    let result = getregression(dataset.data, 0);
+                    dataset.custom = {};
+                    dataset.custom.grad = result.gradient;
+                    dataset.custom.r2 = result.r2;
+                    dataset.custom.yIntercept = result.yIntercept;
+                    let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
+                    dataset.custom = Object.assign(dataset.custom, erg, true);
+                    graph.data.datasets[i].custom = dataset.custom;
+
+                }
                 let value = dataset.custom.avg;
                 if (value === null) {
                     continue;
@@ -2475,15 +2436,28 @@ function createLocation() {
         for (let button of stationbuttons) {
             $(button).find("span").first().html(cancelsign);
         }
+
         for (let i = 0; i < graph.data.datasets.length; i++) {
             let dataset = graph.data.datasets[i];
             for (let minmaxvar of Object.keys(crits.minmax)) {
-                if (dataset.variable === minmaxvar && ["data", "hydedata", "hyde", "topics"].includes(dataset.check)) {
+                if (dataset.variable === minmaxvar && ["data", "topics"].includes(dataset.check)) {
                     if (i === crits.minmax[minmaxvar].imin) {
                         graph.data.datasets[i].minmax = "min";
                         graph.data.datasets[i].label += " MIN";
                         graph.setDatasetVisibility(i, true);
                     } else if (i === crits.minmax[minmaxvar].imax) {
+                        graph.data.datasets[i].minmax = "max";
+                        graph.data.datasets[i].label += " MAX";
+                        graph.setDatasetVisibility(i, true);
+                    }
+                } else if (dataset.hydevar === minmaxvar && ["hydedata", "hyde"].includes(dataset.check)) {
+                    let minstationkey = crits.minmax[dataset.hydevar].minstationkey;
+                    let maxstationkey = crits.minmax[dataset.hydevar].maxstationkey;
+                    if (dataset.stationkey === minstationkey) {
+                        graph.data.datasets[i].minmax = "min";
+                        graph.data.datasets[i].label += " MIN";
+                        graph.setDatasetVisibility(i, true);
+                    } else if (dataset.stationkey === maxstationkey) {
                         graph.data.datasets[i].minmax = "max";
                         graph.data.datasets[i].label += " MAX";
                         graph.setDatasetVisibility(i, true);
@@ -2514,12 +2488,7 @@ function createLocation() {
         if (crits.variable.length > 1) {
             // variable-Buttons anlegen, vor allem bei hyde
         }
-        // container für die neuen Buttons anlegen
-        $("#" + pageid + "buttonslabels")
-            .after($("<div/>", {
-                id: pageid + "newbuttons",
-                style: "width: 100%;",
-            }));
+
         for (let method of ["avg", "kum", "ext"]) {
             if (!crits.method.includes(method)) {
                 continue;
@@ -2555,6 +2524,7 @@ function createLocation() {
                         }))
                     );
             }
+
             // erweiterte method-datasets anlegen, reminder: vorher wurden alle evt. vorhandenen gelöscht
             let len = graph.data.datasets.length;  // Referenzlänge, dort sind die raw-Data
             for (let i = 0; i < len; i++) {
@@ -2584,7 +2554,7 @@ function createLocation() {
                 newdataset.borderColor = "red";
                 newdataset.pointRadius = 0;
                 newdataset.borderWidth = 3;
-                console.log(newdataset.yAxisID);
+                // console.log(newdataset.yAxisID);
                 graph.data.datasets.push(newdataset);
                 graph.setDatasetVisibility(graph.data.datasets.length - 1, false);
 
@@ -2613,9 +2583,9 @@ function createLocation() {
                     pdataset.borderColor = "red";
                     pdataset.pointRadius = 0;
                     pdataset.borderWidth = 3;
-                    console.log(pdataset.yAxisID);
+                    //console.log(pdataset.yAxisID);
                     graph.data.datasets.push(pdataset);
-                    console.log(pdataset.key, pdataset.yAxisID, pdataset.period);
+                    //console.log(pdataset.key, pdataset.yAxisID, pdataset.period);
                     graph.setDatasetVisibility(graph.data.datasets.length - 1, false);
                 }
 
@@ -2646,154 +2616,62 @@ function createLocation() {
                     pdataset.borderColor = "red";
                     pdataset.pointRadius = 0;
                     pdataset.borderWidth = 3;
-                    console.log(pdataset.yAxisID);
+                    //console.log(pdataset.yAxisID);
                     graph.data.datasets.push(pdataset);
-                    console.log(pdataset.key, pdataset.yAxisID, pdataset.period);
+                    //console.log(pdataset.key, pdataset.yAxisID, pdataset.period);
                     graph.setDatasetVisibility(graph.data.datasets.length - 1, false);
                 }
-
-                for (let pparms of [["P0", 1950, 1979], ["P1", 1970, 1999], ["P2", 1990, 2019]]) {
-                }
-
             }
-
-
         }
+
+        let periods = ["P0", "P1", "P2", "P*"];
+        let iperiod = -1;
+        for (let buttonperiod of periods) {
+            iperiod++;
+            let button = $($page).find("button[varname=period][varvalue='" + buttonperiod + "']");
+            if (button.length > 0) {
+                $(button).remove();
+            }
+            // Anlegen des Button <dp1579959buttons> als container
+            let sign = cancelsign;
+            //if (iperiod === 0) {
+            sign = oksign;
+            //}
+            $("#" + pageid + "newbuttons")
+                .append($("<button/>", {
+                    class: "btn btn-sm btn-secondary datasetfilter datasetclass" + $page.attr("data-colindex"),
+                    canvasid: canvasid,
+                    varname: "period",
+                    varvalue: buttonperiod,
+                    title: "Period " + buttonperiod,
+                    style: "margin: 5px; padding: 0px;",
+                })
+                    .append($("<span/>", {
+                        html: sign
+                    }))
+                    .append($("<span/>", {
+                        html: " " + buttonperiod
+                    }))
+                );
+        }
+
+
+
+
+
         graph.scales.x.type = "category";
         graph.update("none");
+
+        // Buttons von <pageid>buttons zu <pageid>newbuttons
+        let mbuttons = $("#" + pageid + "buttons").children("button").toArray();
+        for (let button of mbuttons) {
+            let varname = $(button).attr("varname");
+            if (varname === "variable" || varname === "method") {
+                $("#" + pageid + "newbuttons").append($(button));
+            }
+        }
+        // id: pageid + "newbuttons",
     }
-
-
-
-
-
-    function showChartScience_OLD($page, pageid, canvasid) {
-        // auf der Ebene pageid gibt es zahlreiche Attribute
-        // <article id="dp1421410" 
-        // class="page desktop" 
-        // data-colindex="0" 
-        // data-topic="Zeitreihe_yeardata_TMAX_avg" 
-        // data-place="Trippelsdorf 2821102" 
-        // data-title="Zeitreihe" 
-        // data-datasource="yeardata" 
-        // data-variable="TMAX" 
-        // data-method="avg" 
-        // data-altmethod1="max" 
-        // data-altmethod2="min" 
-        // style="flex: 0 0 31%; box-sizing: border-box; padding-top: 5px; margin: 3px; border: 3px solid red;"></article>
-        // die einfache Darstellung mit method avg bekommt eine einfache Analyse
-        let fromyear = 1950;
-        let toyear = 2019;
-        let graph = Chart.getChart(canvasid);
-
-        let parms = $page[0].dataset;
-        let setindex = new Map(graph.data.datasets.map(function (rec, i) {
-            rec.key = rec.source + "_" + rec.stationid + "_" + rec.variable + "_" + rec.method;
-            return [rec.key, i];
-        }));
-
-
-        let yAxisID = "";
-        let regscience = false;
-        if (parms.method === "avg_reg") {
-            parms.method = "avg";
-            regscience = true;
-        }
-        if (parms.method === "kum_reg") {
-            parms.method = "kum";
-            regscience = true;
-        }
-        if (parms.method === "avg" || parms.method === "kum" || parms.method === "ext") {
-            let idataset = -1;
-            let docancel = false;
-            for (let dataset of graph.data.datasets) {
-                idataset++;
-                if (dataset.variable === parms.variable && dataset.method === parms.method) {
-                    let checkkey = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + "P0";
-                    let checkind = setindex.get(checkkey);
-                    if (typeof graph.data.datasets[checkind] !== "undefined") {
-                        docancel = true;
-                        break;
-                    }
-                    let visible = graph.isDatasetVisible(idataset);
-                    for (let pparms of [["P0", 1950, 1979], ["P1", 1970, 1999], ["P2", 1990, 2019]]) {
-                        let [period, pfromyear, ptoyear] = pparms;
-                        let fromind = pfromyear - fromyear;
-                        let toind = ptoyear - fromyear;
-                        let pdata = dataset.data.slice(fromind, toind);
-                        let erg = kli6900.getTrivial(pdata, false, false);
-                        let pdataset = kli6900.cloneObject(dataset);
-                        pdataset.originalmethod = dataset.method;
-                        pdataset.method += period;
-                        pdataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + period;
-                        pdataset.label += period;
-                        pdataset.period = period;
-                        if (regscience === false) {
-                            pdataset.data = [
-                                { x: fromind, y: erg.avg },
-                                { x: toind, y: erg.avg }
-                                //{ x: pfromyear, y: erg.avg },
-                                //{ x: ptoyear, y: erg.avg }
-                            ];
-                        } else {
-                            // Regressionsrechnung 
-                            let result = getregression(pdata, 0);
-                            let y1 = result.regdata[0];
-                            let y2 = result.regdata[result.regdata.length - 1];
-                            pdataset.data = [
-                                { x: fromind, y: y1 },
-                                { x: toind, y: y2 }
-                                //{ x: pfromyear, y: erg.avg },
-                                //{ x: ptoyear, y: erg.avg }
-                            ];
-                        }
-                        pdataset.parsing = false;
-                        pdataset.borderColor = "red";
-                        pdataset.pointRadius = 0;
-                        pdataset.borderWidth = 3;
-                        console.log(pdataset.yAxisID);
-                        if (yAxisID === "") {
-                            yAxisID = pdataset.yAxisID;
-                        }
-                        graph.data.datasets.push(pdataset);
-                        console.log(pdataset.key, pdataset.yAxisID, pdataset.period);
-                        graph.setDatasetVisibility(graph.data.datasets.length - 1, visible);
-                    }
-                }
-            }
-            if (docancel === true) {
-                return;
-            }
-        }
-
-        //graph.options.scales.x.type = "category";
-        graph.scales.x.type = "category";
-        let scalemin = graph.scales['y'].min;
-        let scalemax = graph.scales['y'].max;
-        graph.options.scales[yAxisID] = {
-            axis: "y",
-            type: "linear",
-            position: "right",
-            suggestedMin: scalemin,
-            suggestedMax: scalemax,
-            min: scalemin,
-            max: scalemax,
-            grid: {
-                drawOnChartArea: false
-            },
-            title: {
-                display: false,
-                text: yAxisID
-            },
-            ticks: {
-                maxTicksLimit: 6,
-                font: { size: 10 }
-            }
-        };
-        graph.update("none");
-    }
-
-
 
 
     $(document).on("click", "button.kli2000copydata", async function (evt) {
@@ -4042,6 +3920,113 @@ function createLocation() {
         getCoreData
     };
 }
+// datadownload
+$(document).on("click", ".datadownload", async function (evt) {
+    evt.preventDefault();
+    let topic = $(this).attr("topic");
+    let pageid = $(this).attr("pageid");
+    let mode = $(this).attr("mode");
+    // mode - ist gegeben
+    // help-mode: dialog, window, embedded
+    /*
+    const source = document.getElementById(pageid);
+    let config = {
+        title: "html",
+        remove: "script, link, style, [data-noexport]"
+    };
+    const clone = await convertElement(source, config);
+    let clonehtml = clone.outerHTML;
+    await kli6900.copyHtml2Clipboard(clonehtml);
+    */
+    await htmlexport.copyHtml2Clipboard(pageid);
+});
+
+// dataparameters
+$(document).on("click", ".dataparameters", async function (evt) {
+    evt.preventDefault();
+    let topic = $(this).attr("topic");
+    let pageid = $(this).attr("pageid");
+    let mode = $(this).attr("mode");
+
+    const groups = [
+        {
+            title: "y-Scaling",
+            items: [
+                { type: "radio", name: "yscaling", value: "all", label: "fixiert über 'min,max,avg'" },
+                { type: "radio", name: "yscaling", value: "each", label: "auf 'min,max,avg', wenn sichtbar" },
+                { type: "radio", name: "yscaling", value: "one", label: "nur eins von 'min,max,avg'" }
+            ]
+        },
+        {
+            title: "Temperaturen",
+            items: [
+                { type: "radio", name: "temperaturedimension", value: "celsius", label: "Celsius" },
+                { type: "radio", name: "temperaturedimension", value: "kelvin", label: "Kelvin" }
+            ]
+        },
+        {
+            title: "Darstellung",
+            items: [
+                { name: "legend", label: "Legende anzeigen" },
+                { name: "points", label: "Datenpunkte anzeigen" },
+                { name: "fixedScale", label: "Y-Skala fixieren" }
+            ]
+        }
+    ];
+
+    let currentConfig = {
+        yscaling: "all",
+        temperaturedimension: "kelvin",
+        legend: false,
+        points: false,
+        fixedScale: true
+    };
+
+    const result = await configDialog.open(
+        "Chart-Konfiguration",
+        groups,
+        currentConfig
+    );
+
+    if (result !== null) {
+        currentConfig = result;
+        debugger;
+        //updateChart(currentConfig);
+    }
+});
+
+// datanewwindow
+$(document).on("click", ".datanewwindow", async function (evt) {
+    evt.preventDefault();
+    let topic = $(this).attr("topic");
+    let pageid = $(this).attr("pageid");
+    let mode = $(this).attr("mode");
+
+    await htmlexport.copyHtml2Window(pageid);
+});
+
+
+
+// helpdownload
+$(document).on("click", ".helpdownload", async function (evt) {
+    evt.preventDefault();
+    let topic = $(this).attr("topic");
+    let pageid = $(this).attr("pageid");
+    let mode = $(this).attr("mode");
+    // mode - ist gegeben
+    // help-mode: dialog, window, embedded
+    const source = document.getElementById(pageid);
+    let config = {
+        title: "html",
+        remove: "script, link, style, [data-noexport]"
+    };
+    const clone = await convertElement(source, config);
+    let clonehtml = clone.outerHTML;
+    //await kli6900.copyHtml2Clipboard(clonehtml);
+    await copyHTML(clonehtml);
+});
+
+
 
 $(document).on("click", ".helpinformation", function (evt) {
     evt.preventDefault();
