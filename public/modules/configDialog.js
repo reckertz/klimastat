@@ -67,7 +67,7 @@ export function createConfigDialog() {
                         document.createTextNode(item.label)
                     );
                     fieldset.append(label);
-                    //inputs.set(item.name, input);
+                    //inputs.set(item.name, input); set war ungeeignet
                     inputs.push(input);
                 }
                 form.append(fieldset);
@@ -97,21 +97,7 @@ export function createConfigDialog() {
                 if (dialog.returnValue === "ok") {
 
                     result = { ...config };
-                    // inputs ist ein set
-                    /*
-                    for (const [name, input] of inputs) {
-                        debugger;
-                        if (input.type === "radio") {
-                            if (input.checked === true) {
-                                result[name] = input.value;
-                            }
-                        } else if (input.type === "checkbox") {
-                            result[name] = input.checked;
-                        }
-                    }
-                    */
                     for (let input of inputs) {
-                        debugger;
                         let name = $(input).attr("name");
                         if (input.type === "radio") {
                             if (input.checked === true) {
@@ -122,18 +108,13 @@ export function createConfigDialog() {
                         }
                     }
                 }
-
                 dialog.remove();
                 activeDialog = null;
-
                 resolve(result);
-
             }, { once: true });
-
             // Dialog anzeigen
             document.body.append(dialog);
             activeDialog = dialog;
-
             try {
                 dialog.showModal();
             } catch (error) {
@@ -145,14 +126,12 @@ export function createConfigDialog() {
     }
 
     function close() {
-
         if (activeDialog) {
             activeDialog.close("cancel");
         }
     }
 
     function isOpen() {
-
         return activeDialog !== null;
     }
 

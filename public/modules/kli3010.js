@@ -1032,7 +1032,6 @@ async function searchStations(location, distancekm) {
 
 async function addWorldmapSlider($main, location) {
     let $slider = null;
-    debugger;
     if ($(".app-slider.locationmap").length === 0) {
         let sliderid = "p" + (Math.floor(Math.random() * 1000000) + 1000000);
         $slider = $("<section>", {
@@ -1044,7 +1043,6 @@ async function addWorldmapSlider($main, location) {
     } else {
         $slider = $(".app-slider.locationmap");
     }
-    debugger;
     let place = location.locname + " " + location.geonameid;
     let $page = null;
     let pageid = null;

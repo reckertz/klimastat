@@ -3917,7 +3917,8 @@ function createLocation() {
     }
     return {
         addTopics,
-        getCoreData
+        getCoreData,
+        getregression
     };
 }
 // datadownload
@@ -3926,18 +3927,6 @@ $(document).on("click", ".datadownload", async function (evt) {
     let topic = $(this).attr("topic");
     let pageid = $(this).attr("pageid");
     let mode = $(this).attr("mode");
-    // mode - ist gegeben
-    // help-mode: dialog, window, embedded
-    /*
-    const source = document.getElementById(pageid);
-    let config = {
-        title: "html",
-        remove: "script, link, style, [data-noexport]"
-    };
-    const clone = await convertElement(source, config);
-    let clonehtml = clone.outerHTML;
-    await kli6900.copyHtml2Clipboard(clonehtml);
-    */
     await htmlexport.copyHtml2Clipboard(pageid);
 });
 
@@ -3946,9 +3935,14 @@ $(document).on("click", ".dataparameters", async function (evt) {
     evt.preventDefault();
     let topic = $(this).attr("topic");
     let pageid = $(this).attr("pageid");
-    let mode = $(this).attr("mode");
-
-    const groups = [
+    let thismode = $(this).attr("mode");
+    let dataset = $("article#" + pageid)[0].dataset;
+    let colindex = dataset.colindex;
+    let locationInstance = locationInstances[parseInt(colindex)];
+    // feststellen instance aus globalThis.locationInstances über pageid
+    // criticalDays, topicParms, containerid, mode, location, locationkey, geosets, extdays, records, recindex
+    let { criticalDays, topicParms, containerid, mode, location, locationkey, geosets, extdays, records, recindex } = locationInstance.getCoreData();
+    let groups = [
         {
             title: "y-Scaling",
             items: [
@@ -3973,14 +3967,19 @@ $(document).on("click", ".dataparameters", async function (evt) {
             ]
         }
     ];
+    let currentConfig = location.config;
+    if (typeof currentConfig === "undefined" || Object.keys(currentConfig) === 0) {
+        currentConfig = {
+            yscaling: "all",
+            temperaturedimension: "celsius",
+            legend: false,
+            points: false,
+            fixedScale: true
+        };
+        location.config = structuredClone(currentConfig);
+    }
 
-    let currentConfig = {
-        yscaling: "all",
-        temperaturedimension: "kelvin",
-        legend: false,
-        points: false,
-        fixedScale: true
-    };
+
 
     const result = await configDialog.open(
         "Chart-Konfiguration",
@@ -3990,8 +3989,99 @@ $(document).on("click", ".dataparameters", async function (evt) {
 
     if (result !== null) {
         currentConfig = result;
-        debugger;
-        //updateChart(currentConfig);
+        // Update in mehreren Schritten:
+        // feststellen instance aus globalThis.locationInstances über pageid - siehe oben
+        // feststellen graph über canvasid (aus pageid + "canvas")
+        let graph = Chart.getChart(pageid + "canvas");
+        // Loop über datasets, Filter TMAX; TMIN, Umrechnen, dimension eintragen
+        // crits.minmax.TMAXTMIN.min und max, dann imin, imax, minstationkey, maxstationkey
+        let crits = {
+            minmax: {
+                TMAXTMIN: {
+                    min: null,
+                    max: null
+                }
+            }
+        };
+        for (let dataset of graph.data.datasets) {
+            if (["TMAX", "TMIN"].includes(dataset.variable)) {
+                if (currentConfig.temperaturedimension !== location.config.temperaturedimension) {
+                    for (let i = 0; i < dataset.data.length; i++) {
+                        let value = dataset.data[i];
+                        if (value !== null) {
+                            if (currentConfig.temperaturedimension === "celsius") {
+                                value = value - 273.15;
+                            } else if (currentConfig.temperaturedimension === "kelvin") {
+                                value = value + 273.15;
+                            }
+                            dataset.data[i] = value;
+                        }
+                    }
+                    // neuberechnung dataset.custom von getTrivial und getregression
+                    let regdata = [];
+                    let oldcustom = structuredClone(dataset.custom);
+                    for (let i = 0; i < dataset.data.length; i++) {
+                        let value = dataset.data[i];
+                        if (value !== null) {
+                            regdata.push([value, i + 1]);
+                        }
+                    }
+                    let result = locationInstance.getregression(regdata, 0);
+                    dataset.custom = {};
+                    dataset.custom.grad = result.gradient;
+                    dataset.custom.r2 = result.r2;
+                    dataset.custom.yIntercept = result.yIntercept;
+                    let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
+                    dataset.custom = Object.assign(dataset.custom, erg, true);
+                    console.log(oldcustom);
+                    console.log(dataset.custom);
+                    // Scale bestimmen
+                    let minmaxvar = "TMAXTMIN";
+                    let value = dataset.custom.avg;
+                    let stationkey = dataset.stationkey;
+                    if (crits.minmax[minmaxvar].min === null) {
+                        crits.minmax[minmaxvar].min = dataset.custom.min;
+                        crits.minmax[minmaxvar].imin = dataset.custom.imin;
+                        crits.minmax[minmaxvar].minstationkey = stationkey;
+                    } else if (crits.minmax[minmaxvar].min > dataset.custom.min) {
+                        crits.minmax[minmaxvar].min = dataset.custom.min;
+                        crits.minmax[minmaxvar].imin = dataset.custom.imin;
+                        crits.minmax[minmaxvar].minstationkey = stationkey;
+                    }
+                    if (crits.minmax[minmaxvar].max === null) {
+                        crits.minmax[minmaxvar].max = dataset.custom.max;
+                        crits.minmax[minmaxvar].imax = dataset.custom.imax;
+                        crits.minmax[minmaxvar].maxstationkey = stationkey;
+                    } else if (crits.minmax[minmaxvar].max < dataset.custom.max) {
+                        crits.minmax[minmaxvar].max = dataset.custom.max;
+                        crits.minmax[minmaxvar].imax = dataset.custom.imax;
+                        crits.minmax[minmaxvar].maxstationkey = stationkey;
+                    }
+                }
+            }
+        }
+        // option scales anpassen für TMAX und TMIN
+        let scaleid = "y";
+        let minmaxvar = "TMAXTMIN";
+        graph.options.scales[scaleid].min = crits.minmax[minmaxvar].min;
+        graph.options.scales[scaleid].max = crits.minmax[minmaxvar].max;
+        graph.scales[scaleid].suggestedMin = crits.minmax[minmaxvar].min;
+        graph.scales[scaleid].suggestedMax = crits.minmax[minmaxvar].max;
+        if (currentConfig.temperaturedimension === "kelvin") {
+            graph.options.scales[scaleid].min = 0;
+            graph.options.scales[scaleid].max = crits.minmax[minmaxvar].max;
+            graph.scales[scaleid].suggestedMin = 0;
+            graph.scales[scaleid].suggestedMax = crits.minmax[minmaxvar].max;
+        }
+
+
+        graph.update("none");
+        // Tabelle ausgeben bzw. refresh - geht immer auf den aktuellen Stand
+        // graph.update am schluss
+        // updateChart(currentConfig);
+
+        location.config = currentConfig;  // überträgt
+
     }
 });
 
