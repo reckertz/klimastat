@@ -288,8 +288,9 @@
 
     };
 
-    let msgcount = 0;
-    let messages = [];
+    globalThis.msgcount = 0;
+    globalThis.messages = [];
+    let messageTimer = null;
     kli6900.putMessage = function (message, severity, protocol) {
         if (typeof severity === "boolean" && typeof protocol === "undefined") {
             protocol = severity;
@@ -312,18 +313,40 @@
         }
         // einen roten Punkt setzen für neue Nachrichten
         // $(".newmessages").show();
-        $(".newmessages").css("background-color", "pink");
-        $(".newmessages").html(msgcount);
+        //$(".newmessages").css("background-color", "pink");
+        //$(".newmessages").html(msgcount);
 
         //if ($(".klimessage").text().trim().length > 0 && message.length > 0) {
-        if ($(".klimessage").length > 0 && message.length > 0) {
-            $(".klimessage").html(message);
-        }
 
-        if (typeof severity !== "undefined" && severity > 1) {
-            $(".klimessage").css("background-color", "pink");
-        } else {
-            $(".klimessage").css("background-color", "white");
+        clearTimeout(messageTimer);
+        messageTimer = null;
+        let duration = 0;
+        if (severity === 1) {
+            duration = 3;
+        } else if (severity === 2) {
+            duration = 8;
+        }
+        let target;
+        for (target of ["#headertext", ".klimessage" ]) {
+            if (typeof $(target) !== "undefined") {
+                if ($(target).length > 0 && message.length > 0) {
+                    $(target).html(message);
+                }
+                if ( severity ===  1) {
+                    $(target).css("background-color", "white");
+                } else if ( severity ===  2) {
+                    $(target).css("background-color", "lightgreen");
+                } else {
+                    $(target).css("background-color", "pink");
+                }
+                break;
+            }
+        }
+        if (duration > 0) {
+            messageTimer = setTimeout(() => {
+                $(target).text("");
+                messageTimer = null;
+            }, duration * 1000);
         }
         /*
         if (typeof severity !== "undefined" && severity > 3) {
@@ -453,7 +476,7 @@
 
         navigator.clipboard.write([clipboardItemInput])
             .then(() => {
-                kli6900.putMessage("Copy to clipboard successfull");
+                kli6900.putMessage("Copy to clipboard successfull", 2);
                 console.log("Content copied to clipboard successfully!");
             })
             .catch((error) => {
@@ -751,6 +774,9 @@
         if (typeof data === "object" && Array.isArray(data) && data.length > 0) {
             for (var itriv = 0; itriv < data.length; itriv++) {
                 let ival = data[itriv];
+                if (typeof data[itriv] === "object" && data[itriv] !== null && typeof data[itriv].y !== "undefined") {
+                    ival = data[itriv].y;
+                }
                 if (ival === null || ival === "null" || ival === "") {
                     missing++;
                     missingseq++;

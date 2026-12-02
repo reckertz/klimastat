@@ -76,6 +76,7 @@ async function copyHtml2Window(pageelement, title = "Auszug") {
 
 async function copyHTML(html) {
     const container = $("<div>").html(html);
+    try {
     await navigator.clipboard.write([
         new ClipboardItem({
             "text/html": new Blob(
@@ -88,6 +89,9 @@ async function copyHTML(html) {
             )
         })
     ]);
+    } catch(err) {
+        kli6900.putMessage("clipboard failed " + err, 3);
+    }
 }
 
 
@@ -377,5 +381,7 @@ async function convertLeaflet(map) {
 
 export {
     copyHtml2Clipboard,
-    copyHtml2Window
+    copyHtml2Window,
+    convertElement,
+    copyHTML
 }

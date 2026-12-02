@@ -185,16 +185,6 @@
 
             scroll-snap-type: x mandatory;
             overscroll-behavior-x: contain;
-
-            /*
-            display: flex;
-            overflow-x: auto;
-            overflow-y: hidden;
-
-            scroll-snap-type: x mandatory;
-            overscroll-behavior-x: contain;
-            scrollbar-width: none;
-            */
         }
 
         /* eine location */
@@ -204,18 +194,6 @@
             height: 100%;
             scroll-snap-align: start;
             scroll-margin-top: 50px;
-            /*
-            flex: 0 0 100%;
-            min-width: 0;
-            scroll-snap-align: start;
-            scroll-snap-stop: always;
-
-            min-height: calc(100dvh - 50px);
-            padding: 10px;
-
-            border-bottom: 1px solid #ccc;
-            scroll-margin-top: 50px;
-            */
         }
 
         .place-page h2 {
@@ -374,7 +352,6 @@
             margin: 0.8em 0;
         }
 
-
         .subtitle {
             color: var(--muted);
             margin: 0 auto;
@@ -383,11 +360,6 @@
         }
 
         .topic-grid {
-            /*
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: clamp(10px, 1.5vw, 18px)
-            */
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
@@ -444,17 +416,6 @@
         }
 
         .topic-icon {
-            /*
-            display: grid;
-            place-items: center;
-            width: clamp(45px, 4.7vw, 65px);
-            height: clamp(45px, 4.7vw, 65px);
-            border-radius: 18px;
-            background: rgba(255, 255, 255, .68);
-            font-size: clamp(1.65rem, 2.7vw, 2.25rem);
-            line-height: 1;
-            z-index: 1
-            */
             width: 100%;
             height: 100%;
             max-width: 150px;
@@ -541,12 +502,6 @@
 
 
             .topic-icon {
-                /*
-                width: 43px;
-                height: 43px;
-                font-size: 1.65rem;
-                border-radius: 13px
-                */
                 width: 100%;
                 height: 100%;
                 max-width: 150px;
@@ -604,13 +559,6 @@
     </nav>
 
     <main id="application" style="background-color: #dceef9;">
-        <!--section class="welcome">
-            <h1>Welcome</h1>
-            <p>Wetterdaten entdecken und vergleichen.</p>
-            <button id="selectPlace">Ort auswählen</button>
-        </section-->
-    </main>
-    <!--main id="place-container" class="statistics"-->
     </main>
     <script type="module">
         import * as kli3000 from "/modules/kli3000.js";

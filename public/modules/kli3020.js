@@ -356,6 +356,7 @@ function createLocation() {
         // Prüfen, ob records bereits daten hat, wenn ja, dann kein Zugriff
         if (Array.isArray(records) && records.length > 0) {
             console.log("data already loaded");
+            kli6900.putMessage("data already loaded", 1);
         } else {
             const signal = activity.show(
                 "Wetterdaten - Serverzugriff …"
@@ -411,10 +412,11 @@ function createLocation() {
                         "scroll-margin-top": "50px"
                     },
                     "data-colindex": colIndex,
+                    "data-geonameid": location.geonameid,
                     "data-locname": location.locname,
+                    "data-place": locationkey,
                     "data-theme": theme[0],
                     "data-topic": topicstring,
-                    "data-place": locationkey,
                     "data-title": title,
                     "data-datasource": datasource,
                     "data-variable": variable,
@@ -491,10 +493,11 @@ function createLocation() {
                         border: "3px solid red"
                     },
                     "data-colindex": colIndex,
+                    "data-geonameid": location.geonameid,
                     "data-locname": location.locname,
+                    "data-place": locationkey,
                     "data-theme": theme[0],
                     "data-topic": topicstring,
-                    "data-place": locationkey,
                     "data-title": title,
                     "data-datasource": datasource,
                     "data-variable": variable,
@@ -628,12 +631,14 @@ function createLocation() {
                 class: "datamenu",
                 text: "Export",
                 "data-action": "export"
-            }),
+            })
+            /*
             $("<button>", {
                 class: "datamenu",
                 text: "Einstellungen",
                 "data-action": "settings"
             })
+            */
         );
         menu.append(content);
         // In den rechten Bereich der Überschrift einfügen
@@ -649,9 +654,9 @@ function createLocation() {
                 let helpdom = await help.get(topic);
                 let html = helpdom.innerHTML;
                 await kli6900.copyHtml2Clipboard(html);
-                //await navigator.clipboard.writeText(html);
             } catch (err) {
                 console.log(err.stack);
+                kli6900.putMessage("copy clipboard failed", 3);
             };
         }
     });
@@ -1881,6 +1886,7 @@ function createLocation() {
                 graph.update("none");
             }
         }
+        kli6900.putMessage("Science-Calculation finished", 1);
     });
 
     function addGenericFilterButtons(containerid, genericClass, canvasid, varname) {
@@ -1983,6 +1989,7 @@ function createLocation() {
         }
         let graph = Chart.getChart(canvasid);
         await showTable4Chart(graph, containerid, canvasid, cmd);
+        kli6900.putMessage("Table finished", 1);
     });
 
     async function showTable4Chart(chart, containerid, canvasid, cmd) {
@@ -2159,6 +2166,7 @@ function createLocation() {
         //$page.find("button[canvasid=" + canvasid + "][varname=method][varvalue=P1]").css("visibility", "visible");
         //$page.find("button[canvasid=" + canvasid + "][varname=method][varvalue=P2]").css("visibility", "visible");
         await showChartScience($page, pageid, canvasid);
+        kli6900.putMessage("Science finished", 1);
     });
 
     function showChartScience($page, pageid, canvasid) {
@@ -2285,7 +2293,8 @@ function createLocation() {
                                 let idata = -1;
                                 for (let dataset of graph.data.datasets) {
                                     idata++;
-                                    if (dataset.variable === variable && ["avg", "kum", "ext"].includes(dataset.method)) {
+                                    if (dataset.variable === variable && ["avg", "kum", "ext"].includes(dataset.method) &&
+                                        ["min", "max"].includes(dataset.minmax)) {
                                         graph.setDatasetVisibility(idata, true);
                                     } else {
                                         graph.setDatasetVisibility(idata, false);
@@ -2655,10 +2664,6 @@ function createLocation() {
                 );
         }
 
-
-
-
-
         graph.scales.x.type = "category";
         graph.update("none");
 
@@ -2681,6 +2686,7 @@ function createLocation() {
         let canvasid = $(this).attr("canvasid");
         let graph = Chart.getChart(canvasid);
         await copyChartCSV(graph);
+        kli6900.putMessage("CSV-Data in Clipboard", 2);
     });
 
 
@@ -2693,6 +2699,7 @@ function createLocation() {
         let canvasid = $(this).attr("canvasid");
         let graph = Chart.getChart(canvasid);
         await copyChartAttrsCSV(graph, canvasid);
+        kli6900.putMessage("Chart Config-Data in Clipboard", 2);
     });
 
 
@@ -2703,6 +2710,7 @@ function createLocation() {
         let canvasid = $(this).attr("canvasid");
         const canvas = document.getElementById(canvasid); // Replace with your canvas element ID
         await copyCanvasToClipboard(canvas);
+        kli6900.putMessage("Chart in Clipboard", 2);
     });
 
 
@@ -2886,6 +2894,7 @@ function createLocation() {
         });
         evt.stopImmediatePropagation();
         evt.stopPropagation();
+        kli6900.putMessage("data filter finished", 1);
     });
 
     function updateChart(canvasid) {
@@ -2989,185 +2998,6 @@ function createLocation() {
 
         graph.update("none");
     }
-
-    function updateChart_OLD(canvasid) {
-        let fixedletter = $("button.fixedyscales").find("span").first().text();
-        let dofixed = false;
-        if (fixedletter === okletter) {
-            dofixed = true;
-        }
-        let graph = Chart.getChart(canvasid);
-        let buttonsid = canvasid.replace("canvas", "buttons");
-        let buttons = $("#" + buttonsid).find("button.datasetfilter").toArray();
-        let selparms = {};
-        let btncontrol = {};
-        for (let button of buttons) {
-            let visibility = $(button).css("visibility");
-            if (visibility === "hidden") {
-                continue;
-            }
-            let varname = $(button).attr("varname");
-            let varvalue = $(button).attr("varvalue");
-
-            if (typeof btncontrol[varname] === "undefined") {
-                btncontrol[varname] = 0;
-            }
-            btncontrol[varname]++;
-
-            let status = $(button).find("span").first().text();
-            if (status === okletter) {
-                if (typeof selparms[varname] === "undefined") {
-                    selparms[varname] = [];
-                }
-                if (varname === "method" &&
-                    (varvalue.endsWith("P0") || varvalue.endsWith("P1") || varvalue.endsWith("P2"))) {
-                    if (!selparms[varname].includes(varvalue)) {
-                        selparms[varname].push(varvalue);
-                    }
-                } else {
-                    if (!selparms[varname].includes(varvalue)) {
-                        selparms[varname].push(varvalue);
-                    }
-                }
-            }
-        }
-        // Abbruch wenn gewisse Kriterien überhaupt nicht angesetzt sind
-        // method, topics und stationkey sind wichtige Kriterien, wenn es die Buttons gibt
-        let doreset = false;
-        if (typeof btncontrol["method"] !== "undefined" && (typeof selparms["method"] === "undefined" || selparms["method"].length === 0)) {
-            doreset = true;
-        } else if (typeof btncontrol["topics"] !== "undefined" && (typeof selparms["topics"] === "undefined" || selparms["topics"].length === 0)) {
-            doreset = true;
-        } else if (typeof btncontrol["stationkey"] !== "undefined" && (typeof selparms["stationkey"] === "undefined" || selparms["stationkey"].length === 0)) {
-            doreset = true;
-        }
-        if (doreset === true) {
-            for (let idataset = 0; idataset < graph.data.datasets.length; idataset++) {
-                graph.setDatasetVisibility(idataset, false);
-            }
-            graph.update("none");
-            return;
-        }
-        let idataset = -1;
-        for (let dataset of graph.data.datasets) {
-            idataset++;
-            let found = true;
-            for (let varname of Object.keys(selparms)) {
-                let value = dataset[varname];
-                if (varname === "method") {
-                    if (value.endsWith("P0")) {
-                        if (!selparms[varname].includes("P0")) {
-                            found = false;
-                            break;
-                        }
-                    } else if (value.endsWith("P1")) {
-                        if (!selparms[varname].includes("P1")) {
-                            found = false;
-                            break;
-                        }
-                    } else if (value.endsWith("P2")) {
-                        if (!selparms[varname].includes("P2")) {
-                            found = false;
-                            break;
-                        }
-                    } else {
-                        if (!selparms[varname].includes(dataset[varname])) {
-                            found = false;
-                            break;
-                        }
-                    }
-                } else {
-                    if (!selparms[varname].includes(dataset[varname])) {
-                        found = false;
-                        break;
-                    }
-                }
-            }
-            if (found === false) {
-                graph.setDatasetVisibility(idataset, false);
-            } else {
-                graph.setDatasetVisibility(idataset, true);
-            }
-        }
-        if (dofixed === true) {
-            let scales = graph.scales;
-            let visibles = {};
-            let icount = -1;
-            for (let dataset of graph.data.datasets) {
-                icount++;
-                if (typeof dataset.custom === "undefined" && dataset.data.length === 70) {
-                    let erg = kli6900.getTrivial(dataset.data, false, false);
-                    dataset.custom = Object.assign({}, erg);
-                } else if (typeof dataset.custom === "undefined" && dataset.data.length === 2) {
-                    let data = [];
-                    if (typeof dataset.data[0].y !== "undefined") {
-                        data.push(dataset.data[0].y);
-                    }
-                    if (typeof dataset.data[1].y !== "undefined") {
-                        data.push(dataset.data[1].y);
-                    }
-                    let erg = kli6900.getTrivial(data, false, false);
-                    dataset.custom = Object.assign({}, erg);
-                }
-                let scalekey = dataset.yAxisID + "_" + dataset.variable + "_" + dataset.method;
-                if (graph.isDatasetVisible(icount)) {
-                    if (typeof visibles[scalekey] === "undefined") {
-                        visibles[scalekey] = {
-                            min: null,
-                            max: null,
-                            count: 0
-                        }
-                        visibles[scalekey].count++;
-                    }
-                }
-            }
-            icount = -1;
-            for (let dataset of graph.data.datasets) {
-                icount++;
-                let scalekey = dataset.yAxisID + "_" + dataset.variable + "_" + dataset.method;
-                if (typeof visibles[scalekey] !== "undefined") {
-                    if (visibles[scalekey].min === null) {
-                        visibles[scalekey].min = dataset.custom.min;
-                    } else if (visibles[scalekey].min > dataset.custom.min) {
-                        visibles[scalekey].min = dataset.custom.min;
-                    }
-                    if (visibles[scalekey].max === null) {
-                        visibles[scalekey].max = dataset.custom.max;
-                    } else if (visibles[scalekey].max < dataset.custom.max) {
-                        visibles[scalekey].max = dataset.custom.max;
-                    }
-                }
-            }
-            // Übernehmen in die Konfiguration des Graph
-            let scalecontrol = {};
-            for (let scaleid of Object.keys(graph.scales)) {
-                for (let visiblekey of Object.keys(visibles)) {
-                    let [yAxisID, variable, method] = visiblekey;
-                    if (scaleid !== yAxisID) {
-                        continue;
-                    }
-                    if (typeof scalecontrol[yAxisID] === "undefined") {
-                        scalecontrol[yAxisID] = 1;
-                        scales[scaleid].min = Number.MAX_VALUE;
-                        scales[scaleid].max = Number.MIN_VALUE;
-                    }
-                    let visible = visibles[visiblekey];
-                    if (visible.min < scales[scaleid].min) {
-                        scales[scaleid].min = Math.floor(visible.min);
-                    }
-                    if (visible.max > scales[scaleid].max) {
-                        scales[scaleid].max = Math.ceil(visible.max);
-                    }
-                }
-                graph.options.scales[scaleid].min = scales[scaleid].min;
-                graph.options.scales[scaleid].max = scales[scaleid].max;
-                graph.scales[scaleid].suggestedMin = scales[scaleid].min;
-                graph.scales[scaleid].suggestedMax = scales[scaleid].max;
-            }
-        }
-        graph.update("none");
-    };
-
 
     function getConfig4lineChart(title, xlabels, datasets, xtitle, ytitle) {
         /*
@@ -3928,6 +3758,7 @@ $(document).on("click", ".datadownload", async function (evt) {
     let pageid = $(this).attr("pageid");
     let mode = $(this).attr("mode");
     await htmlexport.copyHtml2Clipboard(pageid);
+    kli6900.putMessage("Data in Clipboard", 2);
 });
 
 // dataparameters
@@ -3935,6 +3766,7 @@ $(document).on("click", ".dataparameters", async function (evt) {
     evt.preventDefault();
     let topic = $(this).attr("topic");
     let pageid = $(this).attr("pageid");
+    let $page = $("#" + pageid);
     let thismode = $(this).attr("mode");
     let dataset = $("article#" + pageid)[0].dataset;
     let colindex = dataset.colindex;
@@ -3948,7 +3780,7 @@ $(document).on("click", ".dataparameters", async function (evt) {
             items: [
                 { type: "radio", name: "yscaling", value: "all", label: "fixiert über 'min,max,avg'" },
                 { type: "radio", name: "yscaling", value: "each", label: "auf 'min,max,avg', wenn sichtbar" },
-                { type: "radio", name: "yscaling", value: "one", label: "nur eins von 'min,max,avg'" }
+                // { type: "radio", name: "yscaling", value: "one", label: "nur eins von 'min,max,avg'" }
             ]
         },
         {
@@ -3963,24 +3795,26 @@ $(document).on("click", ".dataparameters", async function (evt) {
             items: [
                 { name: "legend", label: "Legende anzeigen" },
                 { name: "points", label: "Datenpunkte anzeigen" },
-                { name: "fixedScale", label: "Y-Skala fixieren" }
+                //{ name: "fixedScale", label: "Y-Skala fixieren" }
             ]
         }
     ];
-    let currentConfig = location.config;
-    if (typeof currentConfig === "undefined" || Object.keys(currentConfig) === 0) {
+    let configString = $page.attr("config");
+    let currentConfig = null;
+    if (typeof configString === "string" && configString.length > 0) {
+        currentConfig = JSON.parse(decodeURIComponent($page.attr("config")));
+    } else {
         currentConfig = {
-            yscaling: "all",
+            yscaling: "all",  // each
             temperaturedimension: "celsius",
             legend: false,
             points: false,
             fixedScale: true
         };
-        location.config = structuredClone(currentConfig);
+        $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
+        //location.config = structuredClone(currentConfig);
     }
-
-
-
+    let oldConfig = structuredClone(currentConfig);
     const result = await configDialog.open(
         "Chart-Konfiguration",
         groups,
@@ -3996,25 +3830,43 @@ $(document).on("click", ".dataparameters", async function (evt) {
         // Loop über datasets, Filter TMAX; TMIN, Umrechnen, dimension eintragen
         // crits.minmax.TMAXTMIN.min und max, dann imin, imax, minstationkey, maxstationkey
         let crits = {
-            minmax: {
-                TMAXTMIN: {
-                    min: null,
-                    max: null
+            minmax: {}
+        };
+        let iset = -1;
+        for (let dataset of graph.data.datasets) {
+            iset++;
+            if (dataset.check === "hyde") {
+                continue;
+            }
+            if (currentConfig.yscaling === "each") {  // each, all
+                if (graph.isDatasetVisible(iset) === false) {
+                    continue;
                 }
             }
-        };
-        for (let dataset of graph.data.datasets) {
+            let minmaxvar = dataset.variable;
+            let scaleid = dataset.yAxisID;
             if (["TMAX", "TMIN"].includes(dataset.variable)) {
-                if (currentConfig.temperaturedimension !== location.config.temperaturedimension) {
+                minmaxvar = "TMAXTMIN";
+                if (currentConfig.temperaturedimension !== oldConfig.temperaturedimension) {
                     for (let i = 0; i < dataset.data.length; i++) {
                         let value = dataset.data[i];
+                        if (dataset.data.length === 2) {
+                            // spezieller Fall mi x/y
+                            value = dataset.data[i].y;
+                        }
                         if (value !== null) {
                             if (currentConfig.temperaturedimension === "celsius") {
-                                value = value - 273.15;
+                                value = parseFloat(value) - 273.15;
                             } else if (currentConfig.temperaturedimension === "kelvin") {
-                                value = value + 273.15;
+                                value = parseFloat(value) + 273.15;
                             }
-                            dataset.data[i] = value;
+
+                            if (dataset.data.length === 2) {
+                                // spezieller Fall mi x/y
+                                dataset.data[i].y = value;
+                            } else {
+                                dataset.data[i] = value;
+                            }
                         }
                     }
                     // neuberechnung dataset.custom von getTrivial und getregression
@@ -4022,6 +3874,9 @@ $(document).on("click", ".dataparameters", async function (evt) {
                     let oldcustom = structuredClone(dataset.custom);
                     for (let i = 0; i < dataset.data.length; i++) {
                         let value = dataset.data[i];
+                        if (dataset.data.length === 2) {
+                            value = dataset.data[i].y;
+                        }
                         if (value !== null) {
                             regdata.push([value, i + 1]);
                         }
@@ -4033,55 +3888,65 @@ $(document).on("click", ".dataparameters", async function (evt) {
                     dataset.custom.yIntercept = result.yIntercept;
                     let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
                     dataset.custom = Object.assign(dataset.custom, erg, true);
+                    dataset.custom.dimension = currentConfig.temperaturedimension;
                     console.log(oldcustom);
                     console.log(dataset.custom);
-                    // Scale bestimmen
-                    let minmaxvar = "TMAXTMIN";
-                    let value = dataset.custom.avg;
-                    let stationkey = dataset.stationkey;
-                    if (crits.minmax[minmaxvar].min === null) {
-                        crits.minmax[minmaxvar].min = dataset.custom.min;
-                        crits.minmax[minmaxvar].imin = dataset.custom.imin;
-                        crits.minmax[minmaxvar].minstationkey = stationkey;
-                    } else if (crits.minmax[minmaxvar].min > dataset.custom.min) {
-                        crits.minmax[minmaxvar].min = dataset.custom.min;
-                        crits.minmax[minmaxvar].imin = dataset.custom.imin;
-                        crits.minmax[minmaxvar].minstationkey = stationkey;
-                    }
-                    if (crits.minmax[minmaxvar].max === null) {
-                        crits.minmax[minmaxvar].max = dataset.custom.max;
-                        crits.minmax[minmaxvar].imax = dataset.custom.imax;
-                        crits.minmax[minmaxvar].maxstationkey = stationkey;
-                    } else if (crits.minmax[minmaxvar].max < dataset.custom.max) {
-                        crits.minmax[minmaxvar].max = dataset.custom.max;
-                        crits.minmax[minmaxvar].imax = dataset.custom.imax;
-                        crits.minmax[minmaxvar].maxstationkey = stationkey;
-                    }
                 }
+            }
+            if (typeof crits.minmax[scaleid] === "undefined") {
+                crits.minmax[scaleid] = {
+                    min: null,
+                    max: null
+                };
+            }
+
+            // Scale bestimmen
+            if (typeof dataset.custom === "undefined") {
+                continue;
+            }
+            //let value = dataset.custom.avg;
+            let stationkey = dataset.stationkey;
+            if (crits.minmax[scaleid].min === null) {
+                crits.minmax[scaleid].min = dataset.custom.min;
+                crits.minmax[scaleid].imin = dataset.custom.imin;
+                crits.minmax[scaleid].minstationkey = stationkey;
+            } else if (crits.minmax[scaleid].min > dataset.custom.min) {
+                crits.minmax[scaleid].min = dataset.custom.min;
+                crits.minmax[scaleid].imin = dataset.custom.imin;
+                crits.minmax[scaleid].minstationkey = stationkey;
+            }
+            if (crits.minmax[scaleid].max === null) {
+                crits.minmax[scaleid].max = dataset.custom.max;
+                crits.minmax[scaleid].imax = dataset.custom.imax;
+                crits.minmax[scaleid].maxstationkey = stationkey;
+            } else if (crits.minmax[scaleid].max < dataset.custom.max) {
+                crits.minmax[scaleid].max = dataset.custom.max;
+                crits.minmax[scaleid].imax = dataset.custom.imax;
+                crits.minmax[scaleid].maxstationkey = stationkey;
             }
         }
         // option scales anpassen für TMAX und TMIN
-        let scaleid = "y";
-        let minmaxvar = "TMAXTMIN";
-        graph.options.scales[scaleid].min = crits.minmax[minmaxvar].min;
-        graph.options.scales[scaleid].max = crits.minmax[minmaxvar].max;
-        graph.scales[scaleid].suggestedMin = crits.minmax[minmaxvar].min;
-        graph.scales[scaleid].suggestedMax = crits.minmax[minmaxvar].max;
-        if (currentConfig.temperaturedimension === "kelvin") {
-            graph.options.scales[scaleid].min = 0;
-            graph.options.scales[scaleid].max = crits.minmax[minmaxvar].max;
-            graph.scales[scaleid].suggestedMin = 0;
-            graph.scales[scaleid].suggestedMax = crits.minmax[minmaxvar].max;
+        //let minmaxvar = "TMAXTMIN";
+        for (let scaleid of Object.keys(crits.minmax)) {
+            graph.options.scales[scaleid].min = crits.minmax[scaleid].min;
+            graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
+            graph.scales[scaleid].suggestedMin = crits.minmax[scaleid].min;
+            graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
+            if (currentConfig.temperaturedimension === "kelvin") {
+                graph.options.scales[scaleid].min = 0;
+                graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
+                graph.scales[scaleid].suggestedMin = 0;
+                graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
+            }
         }
-
-
         graph.update("none");
+        let oldaxis = $("#" + pageid + "buttonslabels").find("span").first().text();
+        if (oldaxis.includes("Temperature")) {
+            let newaxis = "Temperature " + currentConfig.temperaturedimension;
+            $("#" + pageid + "buttonslabels").find("span").first().text(newaxis);
+        }
         // Tabelle ausgeben bzw. refresh - geht immer auf den aktuellen Stand
-        // graph.update am schluss
-        // updateChart(currentConfig);
-
-        location.config = currentConfig;  // überträgt
-
+        $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
     }
 });
 
@@ -4091,8 +3956,8 @@ $(document).on("click", ".datanewwindow", async function (evt) {
     let topic = $(this).attr("topic");
     let pageid = $(this).attr("pageid");
     let mode = $(this).attr("mode");
-
     await htmlexport.copyHtml2Window(pageid);
+    kli6900.putMessage("new window finished", 2);
 });
 
 
@@ -4110,10 +3975,11 @@ $(document).on("click", ".helpdownload", async function (evt) {
         title: "html",
         remove: "script, link, style, [data-noexport]"
     };
-    const clone = await convertElement(source, config);
+    const clone = await htmlexport.convertElement(source, config);
     let clonehtml = clone.outerHTML;
     //await kli6900.copyHtml2Clipboard(clonehtml);
-    await copyHTML(clonehtml);
+    await htmlexport.copyHTML(clonehtml);
+    kli6900.putMessage("Help-Data in Clipboard", 2);
 });
 
 
@@ -4128,13 +3994,6 @@ $(document).on("click", ".helpinformation", function (evt) {
     if (mode === "mobile") {
         if ($("#" + pageid + "help").length > 0) {
             let target = document.getElementById(pageid + "help");
-            /*
-            target.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-                inline: "nearest"
-            });
-            */
             kli6900.scrollTop(target);
             return;
         }
@@ -4157,7 +4016,6 @@ $(document).on("click", ".helpinformation", function (evt) {
     } else if (mode === "desktop") {
         help.show(topic, "dialog");
     }
-
 });
 
 $(document).on("click", function (event) {
