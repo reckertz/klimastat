@@ -4,8 +4,8 @@
 import * as kli3010 from "/modules/kli3010.js";
 import * as kli3020 from "/modules/kli3020.js";
 import { createHelp } from "/modules/help.js";
-
 import { createActivity } from "/modules/activity.js";
+
 
 globalThis.activity = createActivity();
 
@@ -34,15 +34,14 @@ let climateThemes = [
     ["Schnee", "schnee.png", ["ZR_SNOW_kum", "ZR_SNOW_kum_reg", "ZR_SNWD_kum", "ZR_SNWD_kum_reg"]],
     ["Hitze", "hitzewellen.png", ["ZX_TMAX_ext"]],
     ["Kälte", "kaeltewellen.png", ["ZX_TMIN_ext"]],
-    ["Dauerregen", "dauerregen.png", ["ZX_PRCP_ext"]],
     ["Starkregen", "starkregen.png", ["ZX_PRCP_ext"]],
+    ["Dauerregen", "dauerregen.png", ["ZX_PRCP_ext2"]],
     ["Schneechaos", "schneechaos.png", ["ZX_SNOW_ext", "ZX_SNWD_ext"]],
-    ["Glatteis", "glatteisgefahr.png", ["ZX_SNOW_ext", "ZX_SNWD_ext"]],
+    ["Glatteis", "glatteisgefahr.png", ["ZX_SNOW_ext2", "ZX_SNWD_ext2"]],
     ["Höhe", "hoehe.png", ["HY_TMAX_height", "HY_TMIN_height", "ZR_PRPC_kum_height", "ZR_SNOW_kum_height", "ZR_SNWD_kum_height"]],
     ["Bevölkerung", "bevoelkerung.png", ["ZR_TMAX_avg_popd", "ZR_TMIN_avg_popd", "ZR_PRCP_avg_popd", "ZR_SNOW_avg_popd", "ZR_SNWD_avg_popd"]],
     ["Landnutzung", "landnutzung.png", ["ZR_TMAX_avg_zind", "ZR_TMIN_avg_zind", "ZR_PRCP_avg_zind", "ZR_SNOW_avg_zind", "ZR_SNWD_avg_zind"]],
 ];
-
 
 async function show() {
     screenConfig = getDisplayInfo();

@@ -66,37 +66,79 @@ async function copyHtml2Window(pageelement, title = "Auszug") {
     const blob = new Blob([content], {
         type: "text/html;charset=utf-8"
     });
-
     const url = URL.createObjectURL(blob);
-
     window.open(url, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-
 }
+
+
+async function copyArray2Window(elements, title = "Auszug", config) {
+    let page;
+    let clonehtml = "";
+    for (let pageelement of elements) {
+        if (typeof pageelement === "string") {
+            page = document.getElementById(pageelement);
+        }
+        if (typeof config === "undefined") {
+            config = {
+                buttons: "sel",
+                yscaling: "each",
+
+            };
+        }
+
+        config.title = "html";
+        config.remove = "script, link, style, [data-noexport]";
+
+        let clone = await convertElement(page, config);
+        clonehtml += clone.outerHTML;
+        clonehtml += "<br><br>";
+    }
+    const content = `<!DOCTYPE html>
+        <html lang="de">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1">
+            <title>${title}</title>
+        </head>
+        <body>
+            ${clonehtml}
+        </body>
+        </html>`;
+
+    const blob = new Blob([content], {
+        type: "text/html;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 
 async function copyHTML(html) {
     const container = $("<div>").html(html);
     try {
-    await navigator.clipboard.write([
-        new ClipboardItem({
-            "text/html": new Blob(
-                [html],
-                { type: "text/html" }
-            ),
-            "text/plain": new Blob(
-                [container.text()],
-                { type: "text/plain" }
-            )
-        })
-    ]);
-    } catch(err) {
+        await navigator.clipboard.write([
+            new ClipboardItem({
+                "text/html": new Blob(
+                    [html],
+                    { type: "text/html" }
+                ),
+                "text/plain": new Blob(
+                    [container.text()],
+                    { type: "text/plain" }
+                )
+            })
+        ]);
+    } catch (err) {
         kli6900.putMessage("clipboard failed " + err, 3);
     }
 }
 
 
 async function convertElement(source, config) {
-
+    // buttons: sel oder all
 
     // skip elements
     let skipclasses = ["menu-content", "article-actions", "article-menu", "datamenu", "helpinformation", "helpdownload", "datadownload"];
@@ -108,7 +150,8 @@ async function convertElement(source, config) {
     if (typeof source.tagName !== "undefined") {
         if (source.tagName.toLowerCase() === "button") {
             //button alle weg außer:  datasetfilter mit varname=stationkey und okletter in span
-            if ($(source).attr("varname") === "stationkey") {
+
+            if ($(source).attr("varname") === "stationkey" || config.buttons === "sel") {
                 let status = $(source).find("span").first().text();
                 if (status !== okletter) {
                     return null;
@@ -381,6 +424,7 @@ async function convertLeaflet(map) {
 
 export {
     copyHtml2Clipboard,
+    copyArray2Window,
     copyHtml2Window,
     convertElement,
     copyHTML

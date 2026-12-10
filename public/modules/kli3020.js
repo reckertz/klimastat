@@ -38,6 +38,7 @@ let methodShades = {
 
 function createLocation() {
     //let parms = [title, function, datasource, variable, method, altmethod1, altmethod2, hydevar]
+    /*
     let topicParms1 = [
         ["Zeitreihe", addStandardPage, "yeardata", "TMAX", "avg", "max", "min"],
         ["Zeitreihe", addStandardPage, "yeardata", "TMIN", "avg", "min", "max"],
@@ -84,39 +85,39 @@ function createLocation() {
         ["Starkregen", addExtremePage, "years", "PRCP", "ext", "", ""],
         ["Schnee", addExtremePage, "years", "SNOW", "ext", "", ""],    // SNWD
         ["Schnee", addExtremePage, "years", "SNWD", "ext", "", ""]    // SNWD
-        /*
+        
             ["Korrelation", "yeardata", "TMAX-TMIN", "avg-korr", "", ""],
             ["Korrelation", "yeardata", "TMAX-PRCP", "avg-korr", "", ""],
             ["Korrelation", "yeardata", "PRCP-SNOW", "kum-korr", "", ""],
             ["Korrelation", "yeardata", "TMAX-EXT", "avg-cnt-korr", "", ""],
-            */
-    ];
+    */
+    //];
 
-    let topicParms2 = [
+    let topicParms = [
 
         ["Qualitycontrol", addQualityPage, "yeardata", "TMAX", "avg", "max", "min", "", "QC_TMAX_avg"],
 
-        ["Zeitreihe", addStandardPage, "yeardata", "TMAX", "avg", "max", "min", "", "ZR_TMAX_avg"],
-        ["Trendanalyse", addStandardPage, "yeardata", "TMAX", "avg_reg", "", "", "", "ZR_TMAX_avg_reg"],
+        //["Zeitreihe", addMultiPage, "yeardata", "TMAX,TMIN", "avg", "max", "min", "", "ZR_TMAX_avg"],
+        //["Trendanalyse", addStandardPage, "yeardata", "TMAX", "avg_reg", "", "", "", "ZR_TMAX_avg_reg"],
 
-        ["Zeitreihe", addStandardPage, "yeardata", "TMIN", "avg", "min", "max", "", "ZR_TMIN_avg"],
-        ["Trendanalyse", addStandardPage, "yeardata", "TMIN", "avg_reg", "", "", "", "ZR_TMIN_avg_reg"],
-        ["Zeitreihenvergleich", addComparePage, "yeardata", "TMAX,TMIN", "avg_reg", "", "", "", "CP_TMAXTMIN_avg_reg"],
+        //["Zeitreihe", addStandardPage, "yeardata", "TMIN", "avg", "min", "max", "", "ZR_TMIN_avg"],
+        //["Trendanalyse", addStandardPage, "yeardata", "TMIN", "avg_reg", "", "", "", "ZR_TMIN_avg_reg"],
+        ["Zeitreihenvergleich", addMultiPage, "yeardata", "TMAX,TMIN", "avg", "min", "max", "", "CP_TMAXTMIN_avg_reg"],
 
         ["Höhenanalyse", addHydePage, "yeardata", "TMAX", "avg", "min", "max", "height", "HY_TMAX_height"],
         ["Höhenanalyse", addHydePage, "yeardata", "TMIN", "avg", "min", "max", "height", "HY_TMIN_height"],
 
         ["Zeitreihe", addStandardPage, "yeardata", "DTR", "avg", "min", "max", "", "ZR_DTR_avg"],
-        ["Trendanalyse", addStandardPage, "yeardata", "DTR", "avg_reg", "min", "max", "", "ZR_DTR_avg_reg"],
+        //["Trendanalyse", addStandardPage, "yeardata", "DTR", "avg_reg", "min", "max", "", "ZR_DTR_avg_reg"],
 
         ["Zeitreihe", addStandardPage, "yeardata", "PRCP", "kum", "", "", "", "ZR_PRCP_kum"],
-        ["Trendanalyse", addStandardPage, "yeardata", "PRCP", "kum_reg", "", "", "", "ZR_PRPC_kum_reg"],
+        //["Trendanalyse", addStandardPage, "yeardata", "PRCP", "kum_reg", "", "", "", "ZR_PRPC_kum_reg"],
 
-        ["Zeitreihe", addStandardPage, "yeardata", "SNOW", "kum", "", "", "", "ZR_SNOW_kum"],   // SNOW
-        ["Trendanalyse", addStandardPage, "yeardata", "SNOW", "kum_reg", "", "", "", "ZR_SNOW_kum_reg"],
+        ["Zeitreihe", addMultiPage, "yeardata", "SNOW,SNWD", "kum", "", "", "", "ZR_SNOW_kum"],   // SNOW
+        //["Trendanalyse", addStandardPage, "yeardata", "SNOW", "kum_reg", "", "", "", "ZR_SNOW_kum_reg"],
 
-        ["Zeitreihe", addStandardPage, "yeardata", "SNWD", "kum", "", "", "", "ZR_SNWD_kum"],   // SNWD
-        ["Trendanalyse", addStandardPage, "yeardata", "SNWD", "kum_reg", "", "", "", "ZR_SNWD_kum_reg"],
+        //["Zeitreihe", addStandardPage, "yeardata", "SNWD", "kum", "", "", "", "ZR_SNOW_kum"],   // SNWD
+        //["Trendanalyse", addStandardPage, "yeardata", "SNWD", "kum_reg", "", "", "", "ZR_SNWD_kum_reg"],
 
         ["Höhenanalyse", addHydePage, "yeardata", "PRCP", "kum", "", "", "height", "ZR_PRPC_kum_height"],
         ["Höhenanalyse", addHydePage, "yeardata", "SNOW", "kum", "", "", "height", "ZR_SNOW_kum_height"],   // SNWD
@@ -140,11 +141,14 @@ function createLocation() {
         ["Urbanisierung", addHydePage, "yeardata", "SNOW", "kum", "", "", "zind", "ZR_SNOW_kum_popd"],  // category!!!   // SNWD
         ["Urbanisierung", addHydePage, "yeardata", "SNWD", "kum", "", "", "zind", "ZR_SNWD_kum_popd"],
 
-        ["Hitzewellen", addExtremePage, "years", "TMAX", "ext", "", "", "", "ZX_TMAX_ext"],
+        ["Hitzewellen", addExtremePage, "years", "TMAX_hot,TMIN_tropic", "ext", "", "", "", "ZX_TMAX_ext"],
         ["Kältewellen", addExtremePage, "years", "TMIN", "ext", "", "", "", "ZX_TMIN_ext"],
-        ["Starkregen", addExtremePage, "years", "PRCP", "ext", "", "", "", "ZX_PRCP_ext"],
-        ["Schnee", addExtremePage, "years", "SNOW", "ext", "", "", "", "ZX_SNOW_ext"],    // SNWD
-        ["Schnee", addExtremePage, "years", "SNWD", "ext", "", "", "", "ZX_SNWD_ext"]    // SNWD
+        ["Starkregen", addExtremePage, "years", "PRCP_rain", "ext", "", "", "", "ZX_PRCP_ext"],
+        ["Dauerregen", addExtremePage, "years", "PRCP_rain2", "ext", "", "", "", "ZX_PRCP_ext2"],
+        ["Schnee", addExtremePage, "years", "SNOW,SNWD", "ext", "", "", "", "ZX_SNOW_ext"],    // SNWD
+        ["Glatteis", addExtremePage, "years", "SNOW_ext2,ZX_SNWD_ext2", "ext", "", "", "", "ZX_SNOW_ext2"],    // SNWD
+        //["Schnee", addExtremePage, "years", "SNWD", "ext", "", "", "", "ZX_SNWD_ext"]    // SNWD
+
         /*
             ["Korrelation", "yeardata", "TMAX-TMIN", "avg-korr", "", ""],
             ["Korrelation", "yeardata", "TMAX-PRCP", "avg-korr", "", ""],
@@ -153,7 +157,6 @@ function createLocation() {
             */
     ];
 
-    let topicParms = topicParms2;
     /*
     for (let topicParm of topicParms) {
         let [title, locfunction, datasource, variable, method, altmethod1, altmethod2, hydevar, helpkey] = topicParm;
@@ -761,6 +764,13 @@ function createLocation() {
                         yAxisID: "y",
                         data: []
                     }
+                    if (["TMAX", "TMIN"].includes(variable)) {
+                        dataset.dimension = "celsius";
+                    } else if (["PRCP"].includes(variable)) {
+                        dataset.dimension = "liter";
+                    } else if (["SNOW", "SNWD"].includes(variable)) {
+                        dataset.dimension = "mm";
+                    }
                     for (let record of records) {
                         if (dataset.datakey === record.key) {
                             // Daten übernehmen
@@ -873,11 +883,11 @@ function createLocation() {
         let $section = $page.parent();
         let $container = $($section).parent();
 
-        let $TMAXpage = $container.find("article[data-colindex=" + colindex + "][data-variable=TMAX][data-method=avg_reg]");
+        let $TMAXpage = $container.find("article[data-colindex=" + colindex + "][data-variable=TMAX][data-method=avg]");
         let TMAXcanvasid = $TMAXpage.find("canvas").first().attr("id");
         let TMAXgraph = Chart.getChart(TMAXcanvasid);
 
-        let $TMINpage = $container.find("article[data-colindex=" + colindex + "][data-variable=TMIN][data-method=avg_reg]");
+        let $TMINpage = $container.find("article[data-colindex=" + colindex + "][data-variable=TMIN][data-method=avg]");
         let TMINcanvasid = $TMINpage.find("canvas").first().attr("id");
         let TMINgraph = Chart.getChart(TMINcanvasid);
 
@@ -936,7 +946,6 @@ function createLocation() {
                 resolve();
             });
         });
-
     }
 
     async function addHydePage($page, mode, location, geosets, topicParm) {
@@ -1153,10 +1162,337 @@ function createLocation() {
     }
 
 
+    async function addMultiPage($page, mode, location, geosets, topicParm) {
+        let [title, dummy, datasource, variables, method, altmethod1, altmethod2, hydevar, helpkey] = topicParm;
+        let passParm = [title, null, datasource, variables, method, altmethod1, altmethod2, hydevar, helpkey];
+        //["Zeitreihe", dummy, "yeardata", "SNOW,SNWD", "avg", "max", "min",<hydevar>,<helpkey>],
+        //async function showBarStatistics(doslider, colindex, locationkey, locations) {
+        // criticalDays<topic> statt variable
+        // es werden in variables als String unterschiedliche Variablen und criticalDays zusammengeführt
+        let fromyear = 1950;
+        let toyear = 2019;
+        let xlabels = [];
+        for (let iyear = fromyear; iyear <= toyear; iyear++) {
+            xlabels.push("" + iyear);
+        }
+        let anz = xlabels.length;
+
+        let extremtopics = [
+            ["Hitzewellen", "years", "TMAX", "ext", "", ""],
+            ["Kältewellen", "years", "TMIN", "ext", "", ""],
+            ["Starkregen", "years", "PRCP", "ext", "", ""],
+            ["Schnee", "years", "SNOW", "ext", "", ""]
+        ];
+
+        let topicstring = title + "_" + datasource + "_" + variables + "_" + method;
+
+        // Map auf records setzen
+
+        /*
+            TMAX_hot: {
+                title: "Hitzewelle",
+                conditions: [
+                    { days: 3, min: 30 }
+                ],
+                variable: "TMAX",
+                color: "#FF0000",
+                stations: {}  // mit <station>:[<isoday>...]
+            },
+            */
+        // extdays[variable][critical].stations[stationkey].data[iyear - fromyear] += bucket.length;
+        // extdays[variable][critical].stations[stationkey].rawdata.push([iyear, bucket]);
+        // Kontrollausgabe für den Test
+        for (let variable of Object.keys(extdays)) {
+            for (let critical of Object.keys(extdays[variable])) {
+                console.log(variable, critical, Object.keys(extdays[variable][critical].stations).length);
+            }
+        }
+
+        let datasets = [];
+        for (let variable of variables.split(",")) {
+            if (["TMAX", "TMIN", "PRCP", "SNWD", "SNOW", "DTR"].includes(variable)) {
+                let variableParm = structuredClone(passParm);
+                variableParm[3] = variable;
+                variableData2Datasets(variableParm, datasets);
+            } else if (typeof criticalDays[variable] !== "undefined") {
+                let variableParm = structuredClone(passParm);
+                variableParm[3] = variable;
+                criticalDays2Datasets(variableParm, datasets);
+            } else {
+                kli6900.putMessage("falsche Vorgabe in " + variables, 3);
+                return;
+            }
+
+        }
+        if (datasets.length === 0) {
+            $page.find(".mychart").remove();
+            $page.append(
+                $("<div/>", {
+                    html: "keine Daten"
+                }));
+            return;
+        }
+        let thistitle = title + " " + variables + " " + location.locname;
+        let xtitle = "years";
+        let ytitle = "count of days";
+        let ytitles = [];
+        for (let dataset of datasets) {
+            let variable = dataset.variable;
+            if (["TMAX", "TMIN", "DTR"].includes(variable)) {
+                if (!ytitles.includes("temperature")) {
+                    ytitles.push("temperature");
+                }
+            } else if (["PRCP"].includes(variable)) {
+                if (!ytitles.includes("precipitation")) {
+                    ytitles.push("precipitation");
+                }
+            } else if (["SNOW", "SNWD"].includes(variable)) {
+                if (!ytitles.includes("snow")) {
+                    ytitles.push("snow");
+                }
+            } else {
+                if (!ytitles.includes("count of days")) {
+                    ytitles.push("count of days");
+                }
+            }
+        }
+        ytitle = ytitles.join(", ");
+
+        let config = getConfig4lineChart(thistitle, xlabels, datasets, xtitle, ytitle);
+        let pageid = $page.attr("id");
+        let container = $page.find("div.mychart");  // ist bereits definiert als container!!!
+        $(container)
+            .append($("<canvas/>", {
+                id: pageid + "canvas"
+            }));
+        await pause(100);
+        let canvasid = pageid + "canvas";
+        let canvas = document.getElementById(canvasid);
+        let ctx = canvas.getContext("2d");
+        let chart = new Chart(ctx, config);
+        //console.log("Original:", config.data.datasets);
+        //console.log("Chart:", chart.data.datasets);
+        //console.log("Metasets:", chart._metasets);
+        chart.options.responsive = false;
+        chart.update();
+        showChartButtons($page, canvasid, ["variables", "methods", "stations"]);
+        showTopicsTable($page, pageid + "canvas", criticalDays);
+        // science
+        console.log({
+            datasets: chart.data.datasets.length,
+            visible: chart.getVisibleDatasetCount(),
+            points: chart.data.datasets.map(ds => ds.data?.length)
+        });
+
+        /**
+        * variableData2Datasets
+        * @param {any} variableParm - Vorgabe der Parameter
+        * @param {any} datasets - datasets wird als array dynamisch aufgebaut
+        * @returns {any} - Fortschreibung in datasets
+        */
+        function variableData2Datasets(variableParm, datasets) {
+            let [title, dummy, datasource, variable, method, altmethod1, altmethod2, hydevar, helpkey] = variableParm;
+            // von addStandardPage
+            if (datasource === "yeardata" && ["TMAX", "TMIN", "DTR", "PRCP", "SNOW", "SNWD"].includes(variable) && ["avg", "kum"].includes(method)) {
+                let stations = geosets[0];
+                // Loop über die Stations
+                for (let station of stations) {
+                    for (let setmethod of [method, altmethod1, altmethod2]) {
+                        if (setmethod === "") continue;
+                        let dataset = {
+                            check: "data",
+                            label: station.locname,
+                            source: station.source,
+                            stationid: station.stationid,
+                            locname: station.locname,
+                            stationkey: station.source + "_" + station.stationid,
+                            datakey: station.source + "_" + station.stationid + "_" + variable,
+                            variable: variable,
+                            method: setmethod,
+                            fromyear: fromyear,
+                            toyear: toyear,
+                            yAxisID: "y",
+                            data: []
+                        }
+                        for (let record of records) {
+                            if (dataset.datakey === record.key) {
+                                // Daten übernehmen
+                                for (let iyear = dataset.fromyear; iyear <= dataset.toyear; iyear++) {
+                                    if (typeof record.yeardata["" + iyear] === "undefined" || record.yeardata["" + iyear] === null) {
+                                        dataset.data.push(null);
+                                        continue;
+                                    }
+                                    if (setmethod === "avg") {
+                                        dataset.data.push(record.yeardata["" + iyear].avg); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "min") {
+                                        dataset.data.push(record.yeardata["" + iyear].min); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "max") {
+                                        dataset.data.push(record.yeardata["" + iyear].max); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "kum") {
+                                        dataset.data.push(record.yeardata["" + iyear].sum); // evtl. runden
+                                        continue
+                                    }
+                                }
+                            }
+                        }
+                        const summe = dataset.data.reduce((sum, zahl) => sum + Math.abs(zahl), 0);
+                        if (summe === 0) continue;
+
+                        // Daten der Trivial- und der Regressionsanalyse ergänzen
+                        let regdataset = structuredClone(dataset);
+                        let corrval = 273.15;
+                        let regdata = [];
+                        let xlabels = regdataset.data.labels;
+                        for (let i = 0; i < regdataset.data.length; i++) {
+                            let value = regdataset.data[i];
+                            if (value !== null) {
+                                regdata.push([value, i + 1]);
+                            }
+                        }
+                        let result = getregression(regdataset.data, corrval);
+                        dataset.custom = {};
+                        dataset.custom.grad = result.gradient;
+                        dataset.custom.r2 = result.r2;
+                        dataset.custom.yIntercept = result.yIntercept;
+                        let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
+                        dataset.custom = Object.assign(dataset.custom, erg, true);
+                        datasets.push(dataset);
+                    }
+                }
+            }
+        }
+
+        /**
+        * criticalDays2Datasets
+        * @param {any} variableParm - Vorgabe der Parameter
+        * @param {any} datasets - datasets wird als array dynamisch aufgebaut
+        * @returns {any} - Fortschreibung in datasets
+        */
+        function criticalDays2Datasets(variableParm, datasets) {
+            let [title, dummy, datasource, topic, method, altmethod1, altmethod2, hydevar, helpkey] = variableParm;
+            if (typeof criticalDays[topic] === "undefined") {
+                // Problem
+                kli6900.putMessage("nicht vorhanden:" + topic);
+                return;
+            }
+            for (let stationkey of Object.keys(extdays[variable][topic].stations)) {
+                //let stations = locations[key].geosets[0];
+                let index = recindex.get(stationkey + "_" + variable);
+                let station = records[index];
+                let data = kli6900.cloneObject(extdays[variable][topic].stations[stationkey].data);
+                let sum = ss.sum(data);
+                if (sum === 0) {
+                    continue;
+                }
+                let dataset = {
+                    type: "line",
+                    check: "topic",
+                    label: station.stationname,
+                    hidden: false,
+                    visible: true,
+                    source: station.source,
+                    stationid: station.stationid,
+                    locname: station.stationname,
+                    stationkey: station.source + "_" + station.stationid,
+                    datakey: station.source + "_" + station.stationid + "_" + variable + "_" + topic,
+                    topic: topic,
+                    variable: topic,   // variable,
+                    method: "ext",
+                    fromyear: fromyear,
+                    toyear: toyear,
+                    yAxisID: "y",
+                    data: data
+                };
+                let key = dataset.source + "_" + dataset.stationid;
+                let dashPatternsIndex = stationpatterns[key];
+                dataset.borderDash = dashPatterns[dashPatternsIndex];
+                dataset.borderWidth = 3;  // 1, 2, 3 kann genutzt werden
+                let colorIndex = dashPatternsIndex;
+                let shadeFactor = 1;  // methodShadeFactors[dataset.method];
+                if (typeof shadeFactor === "number") {
+                    dataset.color = kli6900.getOneOf20ColorShades(colorIndex, shadeFactor).color;
+                    dataset.backgroundColor = dataset.color;
+                    dataset.borderColor = dataset.color;
+                    dataset.fill = false;
+                }
+                datasets.push(dataset);
+            }
+        };
+        /*
+        for (let topic of Object.keys(extdays[variable])) {
+
+            // topic = critical, z.B. TMAX_hot
+            for (let stationkey of Object.keys(extdays[variable][topic].stations)) {
+                //let stations = locations[key].geosets[0];
+                let index = recindex.get(stationkey + "_" + variable);
+                let station = records[index];
+                let data = kli6900.cloneObject(extdays[variable][topic].stations[stationkey].data);
+                let sum = ss.sum(data);
+                if (sum === 0) {
+                    continue;
+                }
+                let dataset = {
+                    type: "line",
+                    check: "topic",
+                    label: station.stationname,
+                    hidden: false,
+                    visible: true,
+                    source: station.source,
+                    stationid: station.stationid,
+                    locname: station.stationname,
+                    stationkey: station.source + "_" + station.stationid,
+                    datakey: station.source + "_" + station.stationid + "_" + variable + "_" + topic,
+                    topic: topic,
+                    variable: topic,   // variable,
+                    method: "ext",
+                    fromyear: fromyear,
+                    toyear: toyear,
+                    yAxisID: "y",
+                    data: data
+                };
+                let key = dataset.source + "_" + dataset.stationid;
+                let dashPatternsIndex = stationpatterns[key];
+                dataset.borderDash = dashPatterns[dashPatternsIndex];
+                dataset.borderWidth = 3;  // 1, 2, 3 kann genutzt werden
+                let colorIndex = dashPatternsIndex;
+                let shadeFactor = 1;  // methodShadeFactors[dataset.method];
+                if (typeof shadeFactor === "number") {
+                    dataset.color = kli6900.getOneOf20ColorShades(colorIndex, shadeFactor).color;
+                    dataset.backgroundColor = dataset.color;
+                    dataset.borderColor = dataset.color;
+                    dataset.fill = false;
+                }
+                datasets.push(dataset);
+            }
+        }
+        */
+
+    }
+
+
+
+    /**
+    * addExtremePage
+    *
+    * @param {any} $page -
+    * @param {any} mode -
+    * @param {any} location - geo-Vorgabe
+    * @param {any} geosets - Stationen zur geo-Vorgabe
+    * @param {any} topicParm - hier kommen die inhaltlichen Vorgaben her
+    *
+    * @returns {any} - This function does not return a value but performs assertions on the input data.
+    */
     async function addExtremePage($page, mode, location, geosets, topicParm) {
         let [title, dummy, datasource, variable, method, altmethod1, altmethod2, hydevar, helpkey] = topicParm;
-        //["Zeitreihe", dummy, "yeardata", "TMAX", "avg", "max", "min"],
+        //["Zeitreihe", dummy, "yeardata", "TMAX", "avg", "max", "min",<hydevar>,<helpkey>],
         //async function showBarStatistics(doslider, colindex, locationkey, locations) {
+        // criticalDays<topic> statt variable
         let fromyear = 1950;
         let toyear = 2019;
         let xlabels = [];
@@ -1189,8 +1525,49 @@ function createLocation() {
             */
         // extdays[variable][critical].stations[stationkey].data[iyear - fromyear] += bucket.length;
         // extdays[variable][critical].stations[stationkey].rawdata.push([iyear, bucket]);
+        // variable in topicParm kann variable oder topic sein, das muss analysiert werden
+        let selvariables = [];
+        if (typeof variable === "string") {
+            let thisvariables = variable.split(",");
+            for (let thisvariable of thisvariables) {
+                if (["TMAX", "TMIN", "DTR", "PRCP", "SNOW", "SNWD"].includes(thisvariable)) {
+                    for (let extcritical of Object.keys(extdays[thisvariable])) {
+                        let selvariable = thisvariable + "|" + extcritical;
+                        if (!selvariables.includes(selvariable)) {
+                            selvariables.push(selvariable);
+                        }
+                    }
+                } else {
+                    for (let extvariable of Object.keys(extdays)) {
+                        for (let extcritical of Object.keys(extdays[extvariable])) {
+                            if (thisvariable === extcritical) {
+                                let selvariable = extvariable + "|" + extcritical;
+                                if (!selvariables.includes(selvariable)) {
+                                    selvariables.push(selvariable);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            console.log(selvariables);
+        }
+
+        for (let extvariable of Object.keys(extdays)) {
+            for (let extcritical of Object.keys(extdays[extvariable])) {
+                console.log(extvariable, extcritical, Object.keys(extdays[extvariable][extcritical].stations).length);
+                if (variable.includes(extvariable)) {
+                    let lead = extvariable + "|" + extcritical;
+
+                }
+            }
+        }
+
         let datasets = [];
-        for (let topic of Object.keys(extdays[variable])) {
+        for (let selvariable of selvariables) {
+            let [variable, topic] = selvariable.split("|");
+            //for (let topic of Object.keys(extdays[variable])) {
             // topic = critical, z.B. TMAX_hot
             for (let stationkey of Object.keys(extdays[variable][topic].stations)) {
                 //let stations = locations[key].geosets[0];
@@ -1303,7 +1680,6 @@ function createLocation() {
                 })
             )
         };
-
         console.log(result);
         return result;
     }
@@ -1315,11 +1691,15 @@ function createLocation() {
         // get the topics
         let parms = {};
         for (let dataset of datasets) {
-            if (typeof parms[dataset.variable] === "undefined") {
-                parms[dataset.variable] = {};
-            }
-            if (typeof parms[dataset.variable][dataset.topic] === "undefined") {
-                parms[dataset.variable][dataset.topic] = {};
+            if (typeof criticalDays[dataset.variable] !== "undefined") {
+                let variable = criticalDays[dataset.variable].variable;
+                let topic = dataset.variable;
+                if (typeof parms[variable] === "undefined") {
+                    parms[variable] = {};
+                }
+                if (typeof parms[variable][topic] === "undefined") {
+                    parms[variable][topic] = {};
+                }
             }
         }
         // calculate row-header, first columns before data
@@ -1358,16 +1738,18 @@ function createLocation() {
                 rows.push(row);
             }
         }
-        let html = rowsToTable(rows);
-        let tid = "tbl" + (Math.floor(Math.random() * 1000000) + 1000000);
-        $($page)
-            .append($("<hr/>"));
-        $($page)
-            .append($("<div/>", {
-                id: tid
-            }));
-        $("#" + tid)
-            .append(html);
+        if (rows.length > 1) {   // header hier unrelevant
+            let html = rowsToTable(rows);
+            let tid = "tbl" + (Math.floor(Math.random() * 1000000) + 1000000);
+            $($page)
+                .append($("<hr/>"));
+            $($page)
+                .append($("<div/>", {
+                    id: tid
+                }));
+            $("#" + tid)
+                .append(html);
+        }
     }
 
     function showChartButtons($page, canvasid, vcontrolfields, hydevar) {
@@ -2169,7 +2551,9 @@ function createLocation() {
         kli6900.putMessage("Science finished", 1);
     });
 
-    function showChartScience($page, pageid, canvasid) {
+
+
+    async function showChartScience($page, pageid, canvasid) {
         let fromyear = 1950;
         let toyear = 2019;
         let graph = Chart.getChart(canvasid);
@@ -2256,12 +2640,15 @@ function createLocation() {
                 graph.data.datasets[i].period = "P*";
             }
         }
-
+        let firstvariable = "";
         for (let variable of crits.variable) {
             // Erzeugung vier Buttons je variable (variable kann auch topic sein)
             let parts = variable.split("_");
             if (!["TMAX", "TMIN", "PRCP", "SNWD", "SNOW", "DTR"].includes(parts[0])) {
                 continue;
+            }
+            if (firstvariable === "") {
+                firstvariable = variable;
             }
             for (let ivar = 0; ivar < 4; ivar++) {
                 let html = "";
@@ -2279,7 +2666,7 @@ function createLocation() {
                         title: "variable" + " " + variable + " " + ivar,
                         style: "margin: 5px; padding: 0px;",
                         html: html,
-                        click: function (evt) {
+                        click: async function (evt) {
                             evt.preventDefault();
                             evt.stopImmediatePropagation();
                             evt.stopPropagation();
@@ -2300,6 +2687,7 @@ function createLocation() {
                                         graph.setDatasetVisibility(idata, false);
                                     }
                                 }
+                                await updateButtonsFromDatasets(canvasid, graph);
                             } else if (ivar === "1") {
                                 // komplette Regression
                                 let idata = -1;
@@ -2312,6 +2700,7 @@ function createLocation() {
                                         graph.setDatasetVisibility(idata, false);
                                     }
                                 }
+                                await updateButtonsFromDatasets(canvasid, graph);
                             } else if (ivar === "2") {
                                 // Perioden Regression
                                 let idata = -1;
@@ -2324,6 +2713,7 @@ function createLocation() {
                                         graph.setDatasetVisibility(idata, false);
                                     }
                                 }
+                                await updateButtonsFromDatasets(canvasid, graph);
                             } else if (ivar === "3") {
                                 // Perioden Regression
                                 let idata = -1;
@@ -2336,6 +2726,7 @@ function createLocation() {
                                         graph.setDatasetVisibility(idata, false);
                                     }
                                 }
+                                await updateButtonsFromDatasets(canvasid, graph);
                             }
                             graph.update("none");
                         }
@@ -2445,6 +2836,16 @@ function createLocation() {
         for (let button of stationbuttons) {
             $(button).find("span").first().html(cancelsign);
         }
+        /*
+        crits.minmax.TMAX_hot: 
+        imax: 1
+        imin: 2
+        max: 15.371428571428572
+        maxstationkey: "GHCND_GME00122698"
+        min: 3.2714285714285714
+        minstationkey: "GHCND_GME00124366"
+        */
+        // dataset.variable und dataset.topic haben gleiche Einträge
 
         for (let i = 0; i < graph.data.datasets.length; i++) {
             let dataset = graph.data.datasets[i];
@@ -2458,7 +2859,18 @@ function createLocation() {
                         graph.data.datasets[i].minmax = "max";
                         graph.data.datasets[i].label += " MAX";
                         graph.setDatasetVisibility(i, true);
+                    } else if (crits.minmax[dataset.variable].minstationkey === dataset.stationkey &&
+                        dataset.variable === minmaxvar) {
+                        graph.data.datasets[i].minmax = "min";
+                        graph.data.datasets[i].label += " MIN";
+                        graph.setDatasetVisibility(i, true);
+                    } else if (crits.minmax[dataset.variable].maxstationkey === dataset.stationkey &&
+                        dataset.variable === minmaxvar) {
+                        graph.data.datasets[i].minmax = "max";
+                        graph.data.datasets[i].label += " MAX";
+                        graph.setDatasetVisibility(i, true);
                     }
+
                 } else if (dataset.hydevar === minmaxvar && ["hydedata", "hyde"].includes(dataset.check)) {
                     let minstationkey = crits.minmax[dataset.hydevar].minstationkey;
                     let maxstationkey = crits.minmax[dataset.hydevar].maxstationkey;
@@ -2483,10 +2895,7 @@ function createLocation() {
             $(maxbutton).find("span").first().html(oksign);
             break;  // es kann hier nur einen geben
         }
-
-
         graph.update("none");
-
 
         //if (!["avg", "kum", "ext"].includes(dataset.method)) {
         //    continue;
@@ -2538,6 +2947,10 @@ function createLocation() {
             let len = graph.data.datasets.length;  // Referenzlänge, dort sind die raw-Data
             for (let i = 0; i < len; i++) {
                 let dataset = graph.data.datasets[i];
+                if (typeof dataset.key === "undefined") {
+                    dataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + dataset.method + "_" + dataset.period;
+                    graph.data.datasets[i].key = dataset.key;
+                }
                 if (dataset.method !== method) {
                     continue;
                 }
@@ -2577,7 +2990,7 @@ function createLocation() {
                     let pdataset = kli6900.cloneObject(dataset);
                     pdataset.originalmethod = dataset.method;
                     pdataset.method = dataset.method + "_avgper";
-                    pdataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + dataset.method + "_" + dataset.period;
+                    pdataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + pdataset.method + "_" + period;
                     pdataset.label += " " + period;
                     pdataset.period = period;
 
@@ -2608,7 +3021,7 @@ function createLocation() {
                     let pdataset = kli6900.cloneObject(dataset);
                     pdataset.originalmethod = dataset.method;
                     pdataset.method = dataset.method + "_regper";
-                    pdataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + dataset.method + "_" + dataset.period;
+                    pdataset.key = dataset.source + "_" + dataset.stationid + "_" + dataset.variable + "_" + pdataset.method + "_" + period;
                     pdataset.label += " " + period;
                     pdataset.period = period;
                     // Regressionsrechnung 
@@ -2676,6 +3089,12 @@ function createLocation() {
             }
         }
         // id: pageid + "newbuttons",
+        // firstvariable
+        //<button class="btn btn-sm btn-secondary datascience datasetclass0" 
+        // canvasid="dp1149041canvas" varname="variable" varvalue="TMAX" ivar="0" 
+        // title="variable TMAX 0" style="margin: 5px; padding: 0px;">TMAX 1</button>
+        let firstbutton = $("button.datascience[varname=variable][varvalue='" + firstvariable + "'][ivar=0]");
+        $(firstbutton).trigger("click");
     }
 
 
@@ -2718,8 +3137,9 @@ function createLocation() {
 
         const datasets = graph.data.datasets;
 
-        let fields = "key,source,stationid,datakey,fromyear,toyear,";
-        fields += "label,stationkey,locname,variable,method,check,";
+        //let fields = "key,source,stationid,datakey,fromyear,toyear,";
+        let fields = "source,stationid,fromyear,toyear,";
+        fields += "label,locname,variable,method,check,";  // stationkey,
         fields += "period,yAxisID";
         let rowfields = fields.split(",");
         let subfields = "counted,realcounted,missing,missingseqmax,max,min,imax,imin,avg,sum,grad,r2,yIntercept";
@@ -3791,10 +4211,10 @@ $(document).on("click", ".dataparameters", async function (evt) {
             ]
         },
         {
-            title: "Darstellung",
+            title: "Sonderfunktionen",
             items: [
-                { name: "legend", label: "Legende anzeigen" },
-                { name: "points", label: "Datenpunkte anzeigen" },
+                { type: "checkbox", name: "checkdata", label: "Datenprüfung" },
+                //{ name: "points", label: "Datenpunkte anzeigen" },
                 //{ name: "fixedScale", label: "Y-Skala fixieren" }
             ]
         }
@@ -3827,118 +4247,9 @@ $(document).on("click", ".dataparameters", async function (evt) {
         // feststellen instance aus globalThis.locationInstances über pageid - siehe oben
         // feststellen graph über canvasid (aus pageid + "canvas")
         let graph = Chart.getChart(pageid + "canvas");
-        // Loop über datasets, Filter TMAX; TMIN, Umrechnen, dimension eintragen
-        // crits.minmax.TMAXTMIN.min und max, dann imin, imax, minstationkey, maxstationkey
-        let crits = {
-            minmax: {}
-        };
-        let iset = -1;
-        for (let dataset of graph.data.datasets) {
-            iset++;
-            if (dataset.check === "hyde") {
-                continue;
-            }
-            if (currentConfig.yscaling === "each") {  // each, all
-                if (graph.isDatasetVisible(iset) === false) {
-                    continue;
-                }
-            }
-            let minmaxvar = dataset.variable;
-            let scaleid = dataset.yAxisID;
-            if (["TMAX", "TMIN"].includes(dataset.variable)) {
-                minmaxvar = "TMAXTMIN";
-                if (currentConfig.temperaturedimension !== oldConfig.temperaturedimension) {
-                    for (let i = 0; i < dataset.data.length; i++) {
-                        let value = dataset.data[i];
-                        if (dataset.data.length === 2) {
-                            // spezieller Fall mi x/y
-                            value = dataset.data[i].y;
-                        }
-                        if (value !== null) {
-                            if (currentConfig.temperaturedimension === "celsius") {
-                                value = parseFloat(value) - 273.15;
-                            } else if (currentConfig.temperaturedimension === "kelvin") {
-                                value = parseFloat(value) + 273.15;
-                            }
 
-                            if (dataset.data.length === 2) {
-                                // spezieller Fall mi x/y
-                                dataset.data[i].y = value;
-                            } else {
-                                dataset.data[i] = value;
-                            }
-                        }
-                    }
-                    // neuberechnung dataset.custom von getTrivial und getregression
-                    let regdata = [];
-                    let oldcustom = structuredClone(dataset.custom);
-                    for (let i = 0; i < dataset.data.length; i++) {
-                        let value = dataset.data[i];
-                        if (dataset.data.length === 2) {
-                            value = dataset.data[i].y;
-                        }
-                        if (value !== null) {
-                            regdata.push([value, i + 1]);
-                        }
-                    }
-                    let result = locationInstance.getregression(regdata, 0);
-                    dataset.custom = {};
-                    dataset.custom.grad = result.gradient;
-                    dataset.custom.r2 = result.r2;
-                    dataset.custom.yIntercept = result.yIntercept;
-                    let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
-                    dataset.custom = Object.assign(dataset.custom, erg, true);
-                    dataset.custom.dimension = currentConfig.temperaturedimension;
-                    console.log(oldcustom);
-                    console.log(dataset.custom);
-                }
-            }
-            if (typeof crits.minmax[scaleid] === "undefined") {
-                crits.minmax[scaleid] = {
-                    min: null,
-                    max: null
-                };
-            }
+        doyscaling(graph, currentConfig.yscaling, currentConfig.temperaturedimension, oldConfig);
 
-            // Scale bestimmen
-            if (typeof dataset.custom === "undefined") {
-                continue;
-            }
-            //let value = dataset.custom.avg;
-            let stationkey = dataset.stationkey;
-            if (crits.minmax[scaleid].min === null) {
-                crits.minmax[scaleid].min = dataset.custom.min;
-                crits.minmax[scaleid].imin = dataset.custom.imin;
-                crits.minmax[scaleid].minstationkey = stationkey;
-            } else if (crits.minmax[scaleid].min > dataset.custom.min) {
-                crits.minmax[scaleid].min = dataset.custom.min;
-                crits.minmax[scaleid].imin = dataset.custom.imin;
-                crits.minmax[scaleid].minstationkey = stationkey;
-            }
-            if (crits.minmax[scaleid].max === null) {
-                crits.minmax[scaleid].max = dataset.custom.max;
-                crits.minmax[scaleid].imax = dataset.custom.imax;
-                crits.minmax[scaleid].maxstationkey = stationkey;
-            } else if (crits.minmax[scaleid].max < dataset.custom.max) {
-                crits.minmax[scaleid].max = dataset.custom.max;
-                crits.minmax[scaleid].imax = dataset.custom.imax;
-                crits.minmax[scaleid].maxstationkey = stationkey;
-            }
-        }
-        // option scales anpassen für TMAX und TMIN
-        //let minmaxvar = "TMAXTMIN";
-        for (let scaleid of Object.keys(crits.minmax)) {
-            graph.options.scales[scaleid].min = crits.minmax[scaleid].min;
-            graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
-            graph.scales[scaleid].suggestedMin = crits.minmax[scaleid].min;
-            graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
-            if (currentConfig.temperaturedimension === "kelvin") {
-                graph.options.scales[scaleid].min = 0;
-                graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
-                graph.scales[scaleid].suggestedMin = 0;
-                graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
-            }
-        }
         graph.update("none");
         let oldaxis = $("#" + pageid + "buttonslabels").find("span").first().text();
         if (oldaxis.includes("Temperature")) {
@@ -3949,6 +4260,194 @@ $(document).on("click", ".dataparameters", async function (evt) {
         $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
     }
 });
+
+
+function updateButtonsFromDatasets(canvasid, graph) {
+    graph.update("none");
+    pause(50);
+    let pageid = canvasid.replace("canvas", "");
+    let buttoncontainerid = pageid + "buttons";
+    /**
+     * nicht trivial, gleiche Kriterien können mal sichtbar und mal unsichtbar sein,
+     * wei erst die Kombination das richtige Ergebnis gibt - also control-Objekte
+     */
+    let visicontrol = {
+        stationkey: [],
+        variable: [],
+        method: []
+    }
+    for (let i = 0; i < graph.data.datasets.length; i++) {
+        let isvisible = graph.isDatasetVisible(i);
+        for (let varname of ["stationkey", "variable", "method"]) {
+            let varvalue = graph.data.datasets[i][varname];
+            if (isvisible === true) {
+                if (!visicontrol[varname].includes(varvalue)) {
+                    visicontrol[varname].push(varvalue)
+                }
+            }
+        }
+    }
+    // .datasetfilter varname, varvalue
+    for (let varname of ["stationkey", "variable", "method"]) {
+        let varbuttons = $("#" + buttoncontainerid).find("button[varname=" + varname + "]").toArray();
+        for (let button of varbuttons) {
+            let varvalue = $(button).attr("varvalue");
+            if (visicontrol[varname].includes(varvalue)) {
+                $(button).find("span").first().html(oksign);
+            } else {
+                $(button).find("span").first().html(cancelsign);
+            }
+        }
+    }
+    console.log(visicontrol);
+}
+
+
+function doyscaling(graph) {
+    // yscaling each oder all, each für visible, all für alle
+    // Loop über datasets, Filter TMAX; TMIN, Umrechnen, dimension eintragen
+    // crits.minmax.TMAXTMIN.min und max, dann imin, imax, minstationkey, maxstationkey
+    let canvasid = graph.canvas.id;
+    let pageid = canvasid.replace("canvas", "");
+    let pageconfig = $("#" + pageid).attr("config");
+    pageconfig = decodeURIComponent(pageconfig);
+    pageconfig = JSON.parses(pageconfig);
+
+    let superconfig = $("button.superconfig").attr("config");
+    superconfig = decodeURIComponent(superconfig);
+    superconfig = JSON.parses(superconfig);
+    /*
+    config = JSON.stringify({
+        buttons: "sel",
+        yscaling: "each",
+        temperaturedimension: "celsius"
+    });
+    */
+    let config = {};
+    if (typeof pageconfig !== "undefined" && pageconfig.yscaling !== "undefined") {
+        config.yscaling = pageconfig.yscaling;
+    } else if (typeof superconfig !== "undefined" && superconfig.yscaling !== "undefined") {
+        config.yscaling = superconfig.yscaling;
+    }
+
+    if (typeof pageconfig !== "undefined" && pageconfig.temperaturedimension !== "undefined") {
+        config.temperaturedimension = pageconfig.temperaturedimension;
+    } else if (typeof superconfig !== "undefined" && superconfig.temperaturedimension !== "undefined") {
+        config.temperaturedimension = superconfig.temperaturedimension;
+    }
+    let crits = {
+        minmax: {}
+    };
+    let iset = -1;
+    for (let dataset of graph.data.datasets) {
+        iset++;
+        if (dataset.check === "hyde") {
+            continue;
+        }
+        if (yscaling === "each") {  // each, all
+            if (graph.isDatasetVisible(iset) === false) {
+                continue;
+            }
+        }
+        let minmaxvar = dataset.variable;
+        let scaleid = dataset.yAxisID;
+        if (["TMAX", "TMIN"].includes(dataset.variable)) {
+            minmaxvar = "TMAXTMIN";
+            if (temperaturedimension !== oldConfig.temperaturedimension) {
+                for (let i = 0; i < dataset.data.length; i++) {
+                    let value = dataset.data[i];
+                    if (dataset.data.length === 2) {
+                        // spezieller Fall mi x/y
+                        value = dataset.data[i].y;
+                    }
+                    if (value !== null) {
+                        if (temperaturedimension === "celsius") {
+                            value = parseFloat(value) - 273.15;
+                        } else if (temperaturedimension === "kelvin") {
+                            value = parseFloat(value) + 273.15;
+                        }
+
+                        if (dataset.data.length === 2) {
+                            // spezieller Fall mi x/y
+                            dataset.data[i].y = value;
+                        } else {
+                            dataset.data[i] = value;
+                        }
+                    }
+                }
+                // neuberechnung dataset.custom von getTrivial und getregression
+                let regdata = [];
+                let oldcustom = structuredClone(dataset.custom);
+                for (let i = 0; i < dataset.data.length; i++) {
+                    let value = dataset.data[i];
+                    if (dataset.data.length === 2) {
+                        value = dataset.data[i].y;
+                    }
+                    if (value !== null) {
+                        regdata.push([value, i + 1]);
+                    }
+                }
+                //let result = locationInstance.getregression(regdata, 0);
+                let result = locationInstances[0].getregression(regdata, 0);
+                dataset.custom = {};
+                dataset.custom.grad = result.gradient;
+                dataset.custom.r2 = result.r2;
+                dataset.custom.yIntercept = result.yIntercept;
+                let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
+                dataset.custom = Object.assign(dataset.custom, erg, true);
+                dataset.custom.dimension = temperaturedimension;
+                console.log(oldcustom);
+                console.log(dataset.custom);
+            }
+        }
+        if (typeof crits.minmax[scaleid] === "undefined") {
+            crits.minmax[scaleid] = {
+                min: null,
+                max: null
+            };
+        }
+
+        // Scale bestimmen
+        if (typeof dataset.custom === "undefined") {
+            continue;
+        }
+        //let value = dataset.custom.avg;
+        let stationkey = dataset.stationkey;
+        if (crits.minmax[scaleid].min === null) {
+            crits.minmax[scaleid].min = dataset.custom.min;
+            crits.minmax[scaleid].imin = dataset.custom.imin;
+            crits.minmax[scaleid].minstationkey = stationkey;
+        } else if (crits.minmax[scaleid].min > dataset.custom.min) {
+            crits.minmax[scaleid].min = dataset.custom.min;
+            crits.minmax[scaleid].imin = dataset.custom.imin;
+            crits.minmax[scaleid].minstationkey = stationkey;
+        }
+        if (crits.minmax[scaleid].max === null) {
+            crits.minmax[scaleid].max = dataset.custom.max;
+            crits.minmax[scaleid].imax = dataset.custom.imax;
+            crits.minmax[scaleid].maxstationkey = stationkey;
+        } else if (crits.minmax[scaleid].max < dataset.custom.max) {
+            crits.minmax[scaleid].max = dataset.custom.max;
+            crits.minmax[scaleid].imax = dataset.custom.imax;
+            crits.minmax[scaleid].maxstationkey = stationkey;
+        }
+    }
+    // option scales anpassen für TMAX und TMIN
+    //let minmaxvar = "TMAXTMIN";
+    for (let scaleid of Object.keys(crits.minmax)) {
+        graph.options.scales[scaleid].min = crits.minmax[scaleid].min;
+        graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
+        graph.scales[scaleid].suggestedMin = crits.minmax[scaleid].min;
+        graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
+        if (temperaturedimension === "kelvin") {
+            graph.options.scales[scaleid].min = 0;
+            graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
+            graph.scales[scaleid].suggestedMin = 0;
+            graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
+        }
+    }
+}
+
 
 // datanewwindow
 $(document).on("click", ".datanewwindow", async function (evt) {
@@ -4035,5 +4534,7 @@ $(document).on("click", ".article-menu summary", function () {
 });
 
 export {
-    createLocation
+    createLocation,
+    doyscaling,
+    updateButtonsFromDatasets
 }

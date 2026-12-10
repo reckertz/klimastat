@@ -107,7 +107,6 @@
 
     /**
     * prepareSource2 - neue, vereinfachte Source-Analyse Schritt für Schritt
-    *
     * @param {any} ret -
     * @returns {any} structures - This function does not return a value but performs assertions on the input data.
     */

@@ -4,6 +4,12 @@
  */
 
 let { mapService } = await import("/modules/kli2000B.js");
+let exportService = await import("/modules/htmlexport.js");
+let pageService = await import("/modules/kli3020.js");
+
+import { createConfigDialog } from "/modules/configDialog.js";
+const configDialog = createConfigDialog();
+
 console.log(typeof mapService); // "function"
 console.log(mapService.length);  // 0
 
@@ -53,10 +59,85 @@ async function show(screenConfig, hook) {
                     let target = document.getElementById("application");
                     kli6900.scrollTop(target);
                 }
+            }))
+
+            .append($("<button/>", {
+                class: "btn btn-sm btn-primary superconfig",
+                //style: "display:flex;gap:10px;",   // margin-left:auto;
+                config: JSON.stringify({
+                    buttons: "sel",
+                    yscaling: "each",
+                    temperaturedimension: "celsius"
+                }),
+                html: "Super-Report",
+                title: "HTML-Report in neuem Tab",
+                click: async function (evt) {
+                    evt.preventDefault();
+                    let $refbutton = $(this);
+                    let config = await reportConfigDialog($refbutton);
+                    // buttons: "sel"; science: true; table: true
+                    debugger;
+                    let instances = globalThis.locationInstances;
+                    let icol = -1;
+                    for (let instance of instances) {
+                        icol++;
+                        let articles = $("article[data-colindex=" + icol + "]").toArray();
+                        for (let article of articles) {
+                            let header = $(article).find("div.article-header").find("span").first().text();
+                            //articlearray.push($(article).attr("id"));
+                            let pageid = $(article).attr("id");
+                            let $page = $("#" + pageid);
+                            //<button class="btn btn-sm btn-warning kli3020sciencedata datasetclass0" containerid="dp1279370buttons" canvasid="dp1279370canvas" title="Wissenschaftlicer Vergleich zur Klimaentwicklung" style="margin: 5px; padding: 0px;">Science</button>
+                            let graph = Chart.getChart(pageid + "canvas");
+                            let oldConfig = structuredClone(config);
+                            pageService.doyscaling(graph, config.yscaling, config.temperaturedimension, oldConfig);
+                            graph.update("none");
+                            $page.find("button.kli3020sciencedata").trigger("click");
+                            // doyscaling(dataset, yscaling)
+                            console.log(header);
+                        }
+                    }
+
+                    let target = document.getElementById("application");
+                    icol = -1;
+                    let articlearray = [];
+                    for (let instance of instances) {
+                        icol++;
+                        let data = instance.getCoreData();
+                        let articles = $("article[data-colindex=" + icol + "]").toArray();
+                        for (let article of articles) {
+                            let header = $(article).find("div.article-header").find("span").first().text();
+                            articlearray.push($(article).attr("id"));
+                            console.log(header);
+                        }
+                    }
+                    await exportService.copyArray2Window(articlearray, "Gesamtdarstellung", config);
+
+                }
+            }))
+            .append($("<button/>", {
+                class: "btn btn-danger",
+                style: "float: left; margin-left: 20px;",
+                html: "C*",
+                title: "Analyse des Source", // mit Graphischer Aufbereitung der Calls",
+                click: async function (evt) {
+                    evt.preventDefault();
+                    let list = $(document.querySelectorAll('div[pageid]')).toArray();
+                    let pageid = $(list[0]).attr("pageid");
+                    if (typeof pageid === "string" && pageid !== "undefined") {
+                        let gurl = "index.html?target=doc3010";
+                        gurl += "&caller=" + pageid;
+                        gurl += "&modus=new";
+                        //let link = "<a href='" + gurl + "' target=_blank>" + stationid + "</a>";
+                        let wname = "_blank";
+                        let doc3010handle1 = window.open(gurl, wname);
+                        doc3010handle1.focus();
+                    }
+                }
             }));
         addbutton = true;
     }
-
+    let detailsid = "de" + (Math.floor(Math.random() * 1000000) + 1000000);
     let html = `
     <p class="eyebrow">Dein Klima. Deine Umgebung.</p>
     <h1>Wie hat sich das Klima bei dir verändert?</h1>
@@ -79,9 +160,12 @@ async function show(screenConfig, hook) {
     <button type="button" class="btn btn-primary btn-sm primary" data-action="location">Klima 'hier' entdecken</button>
     &nbsp;&nbsp;
     <button type="button" class="btn btn-primary btn-sm primary" data-action="oldlocations">alte Orte</button>
+    &nbsp;&nbsp;
+    <button type="button" class="btn btn-danger btn-sm primary" data-action="stations">
+    <span>${cancelsign}</span><span> Direktsuche</span></button>
     <br><br>
-    <details>
-      <summary>Lieber einen Ort eingeben und dann auswählen?</summary>
+    <details id='${detailsid}'>
+      <summary>Einen Ort direkt eingeben und dann auswählen?</summary>
       <form class="place-form">
         <label for="place">Ortsname</label>
         <input id="place" name="place" required autocomplete="address-level2" placeholder="z.B. Bonn">
@@ -123,6 +207,11 @@ async function show(screenConfig, hook) {
         let exactfilter = $(this).hasClass("exact");
         let action = $(this)[0].dataset.action;
         if (action === "searchlocation") {
+            let details = $("#" + detailsid).find("span").first().text();
+            let searchstations = false;
+            if (details === "okletter") {
+                searchstations = true;
+            }
             let searchstring = $("#" + sectionid).find("input[name=place]").first().val();
             if (searchstring.trim().length === 0) {
                 alert("Bitte Ortsname eingeben");
@@ -130,14 +219,19 @@ async function show(screenConfig, hook) {
             }
             let country_code = $("#" + sectionid).find("input[name=countrycode]").first().val();
             country_code = country_code.toUpperCase();
-            let ret = await showGeonamesInMap(sectionid, searchstring, country_code, exactfilter);
+            let ret = null;
+            if (searchstations === true) {
+                ret = await showGeonamesInMap(sectionid, searchstring, country_code, exactfilter);
+            }
+            debugger;
+            ret = await showGeonamesInMap(sectionid, searchstring, country_code, exactfilter);
+            return ret;
         }
     });
 
 
     $("#" + sectionid).on("click", "button.primary", async function (evt) {
         evt.preventDefault();
-
         let action = $(this)[0].dataset.action;
         if (action === "searchlocation") {
             //alert(sectionid);
@@ -167,18 +261,97 @@ async function show(screenConfig, hook) {
                 }
             }
             if (geolocation === null) {
+                activity.message(
+                    "no system geolocation, trying IP …"
+                );
                 geolocation = await getgeoLocationByIP();
             }
             activity.message(
-                "Anzeige Standortdaten …"
+                "geolocation found, UI-output …"
             );
             console.log(geolocation);
             await showCandidates(sectionid, "", "", geolocation.lat, geolocation.lon, 10);
             activity.close();
         } else if (action === "oldlocations") {
             let oldlocations = await getOldLocations(sectionid);
+        } else if (action === "stations") {
+            //$("#mydetails").prop("open", true);
+            let status = $(this).find("span").first().text();
+            if (status === okletter) {
+                $(this).find("span").first().html(cancelsign);
+                $("#" + detailsid).prop("open", false);
+            } else {
+                $(this).find("span").first().html(oksign);
+                $("#" + detailsid).prop("open", true);
+            }
         }
     });
+}
+
+async function reportConfigDialog($refbutton) {
+    let groups = [
+        {
+            title: "Buttons ausgeben",
+            items: [
+                { type: "radio", name: "buttons", value: "all", label: "alle" },
+                { type: "radio", name: "buttons", value: "sel", label: "nur ausgewählte" },
+                // { type: "radio", name: "yscaling", value: "one", label: "nur eins von 'min,max,avg'" }
+            ]
+        },
+        {
+            title: "y-Scaling",
+            items: [
+                { type: "radio", name: "yscaling", value: "all", label: "fixiert über 'min,max,avg'" },
+                { type: "radio", name: "yscaling", value: "each", label: "auf 'min,max,avg', wenn sichtbar" },
+                // { type: "radio", name: "yscaling", value: "one", label: "nur eins von 'min,max,avg'" }
+            ]
+        },
+        {
+            title: "Temperaturen",
+            items: [
+                { type: "radio", name: "temperaturedimension", value: "celsius", label: "Celsius" },
+                { type: "radio", name: "temperaturedimension", value: "kelvin", label: "Kelvin" }
+            ]
+        },
+        {
+            title: "Optionen",
+            items: [
+                { type: "checkbox", name: "science", label: "Science-Selektion" },
+                { type: "checkbox", name: "table", label: "Tabelle anzeigen" },
+                //{ name: "fixedScale", label: "Y-Skala fixieren" }
+            ]
+        },
+        /*
+        {
+            title: "Temperaturen",
+            items: [
+                { type: "radio", name: "temperaturedimension", value: "celsius", label: "Celsius" },
+                { type: "radio", name: "temperaturedimension", value: "kelvin", label: "Kelvin" }
+            ]
+        }
+        */
+    ];
+    let configString = $refbutton.attr("config");
+    let currentConfig = null;
+    if (typeof configString === "string" && configString.length > 0) {
+        currentConfig = JSON.parse(decodeURIComponent($refbutton.attr("config")));
+    } else {
+        currentConfig = {
+            buttons: "sel",  // each
+            science: true,
+            table: true
+        };
+        $refbutton.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
+        //location.config = structuredClone(currentConfig);
+    }
+    let oldConfig = structuredClone(currentConfig);
+    const result = await configDialog.open(
+        "Report-Konfiguration",
+        groups,
+        currentConfig
+    );
+    configDialog.close();
+    return result;
 }
 
 
@@ -270,6 +443,112 @@ async function getOldLocations(sectionid) {
 
 
 /**
+* showGeoRecords - holen recordset aus KLIGEONAMES und KLISTATIONS als Sonderfunktion
+* @param {any} sectionid -
+* @param {string} searchstring - Name oder Namensfragmente
+* @param {any} country_code - zweistelliger Code
+* @param {any} exactfilter - Flag ob Scharfe oder Unscharfe Suche mit Name/Fragmenten
+*
+* @returns {any} - error, message, records(array)
+*/
+async function showGeoRecords(sectionid, searchstring, country_code, exactfilter, latitude, longitude, distance) {
+    let ret = {};
+    let sql = "";
+    sql += " SELECT KLIGEONAMES.geonameid, KLIGEONAMES.name, KLIGEONAMES.latitude, KLIGEONAMES.longitude,";
+    sql += " KLIGEONAMES.population, KLIGEONAMES.elevation,";
+    sql += " KLIGEONAMES.admin1_code,";
+    sql += " KLIGEONAMES.country_code, KLICOUNTRYCODES.name as country,";
+    sql += " KLISTATES.statename"
+    sql += " FROM KLIGEONAMES";
+    sql += " LEFT JOIN KLICOUNTRYCODES";
+    sql += " ON KLIGEONAMES.country_code = KLICOUNTRYCODES.alpha2";
+    sql += " LEFT JOIN KLISTATES";
+    sql += " ON KLIGEONAMES.country_code || '.' || KLIGEONAMES.admin1_code = KLISTATES.statekey";
+    if (typeof searchstring === "string" && searchstring.trim().length > 0 && searchstring !== "*cookie") {
+        let ands = [];
+        let such = searchstring;
+        let frags = such.split(" ");
+        if (frags.length > 0 && exactfilter === false) {
+            for (let frag of frags) {
+                ands.push(" lower(KLIGEONAMES.name) LIKE '%" + frag + "%'");
+            }
+            //sql += " WHERE " + ands.join(" AND ");
+        } else {
+            //sql += " WHERE lower(KLIGEONAMES.name) LIKE('" + frags[0] + "%'";
+            ands.push(" lower(KLIGEONAMES.name) = '" + frags[0].toLowerCase() + "'");
+        }
+        if (typeof country_code === "string" && country_code.trim().length > 0) {
+            ands.push(" KLIGEONAMES.country_code = '" + country_code + "'");
+        }
+        if (ands.length > 0) {
+            sql += " WHERE  " + ands.join(" AND ");
+        }
+        sql += " ORDER BY KLIGEONAMES.name, KLIGEONAMES.latitude DESC";  // KLIGEONAMES.geonameid";
+    } else if (typeof latitude !== "undefined" && latitude !== null &&
+        typeof longitude !== "undefined" && longitude !== null) {
+        if (typeof distance === "undefined") {
+            distance = 50;
+        }
+        let sellatitude = latitude;
+        let sellongitude = longitude;
+        let coords = kli6900.lincoordinates(sellatitude, sellongitude, distance);
+        if (coords.error === true) {
+            // und raus - später
+            ret.error = true;
+            ret.message += " Lokation nicht möglich";
+            return;
+        }
+
+        let latN = parseFloat(coords.latN);
+        let latS = parseFloat(coords.latS);
+        let lonW = parseFloat(coords.lonW);
+        let lonE = parseFloat(coords.lonE);
+
+        let where1 = "";
+        if (latN > latS) {
+            if (where1.length > 0) where1 += " AND ";
+            where1 += " CAST(latitude as DECIMAL(4,5)) <= " + latN;
+            where1 += " AND CAST(latitude as DECIMAL(4,5)) >= " + latS;
+        } else {
+            if (where1.length > 0) where1 += " AND ";
+            where1 += " CAST(latitude as DECIMAL(4,5)) >= " + latN;
+            where1 += " AND CAST(latitude as DECIMAL(4,5)) <= " + latS;
+        }
+        if (lonW > lonE) {
+            if (where1.length > 0) where1 += " AND ";
+            where1 += " CAST(longitude as DECIMAL(4,5)) <= " + lonW;
+            where1 += " AND CAST(longitude as DECIMAL(4,5)) >= " + lonE;
+        } else {
+            if (where1.length > 0) where1 += " AND ";
+            where1 += " CAST(longitude as DECIMAL(4,5)) >= " + lonW;
+            where1 += " AND CAST(longitude as DECIMAL(4,5)) <= " + lonE;
+        }
+        sql += " WHERE " + where1;
+        sql += " ORDER BY KLIGEONAMES.latitude, KLIGEONAMES.longitude";  // KLIGEONAMES.geonameid";
+    }
+
+    // Zugriff auf SQL
+    console.log(sql);
+    let startTime = new Date();
+    let response = await fetch("/getallrecordsx", {
+        method: "post",
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        //make sure to serialize your JSON body - nur bei POST, dann einfache url
+        body: JSON.stringify({
+            sel: sql,
+            timeout: 10 * 60 * 1000,
+            skip: 0,
+            limit: 0
+        })
+    });
+    let ret1 = await response.json();
+    return ret1;
+}
+
+/**
 * showGeonamesInMap - Anzeige GEONAMES Treffer in Worldmap
 * Versuch Reuse über geopoints. Prüfen Cookie ist auch eine Anzeigeoption
 *
@@ -281,7 +560,11 @@ async function getOldLocations(sectionid) {
 * @returns {any} - Anzeige in der Worldmap und Event für Folgeschritte
 */
 async function showGeonamesInMap(sectionid, searchstring, country_code, exactfilter) {
+    debugger;
 
+    let ret1 = await showGeoRecords(sectionid, searchstring, country_code, exactfilter);
+
+    /*
     let ret = {};
     let sql = "";
     sql += " SELECT KLIGEONAMES.geonameid, KLIGEONAMES.name, KLIGEONAMES.latitude, KLIGEONAMES.longitude,";
@@ -333,6 +616,7 @@ async function showGeonamesInMap(sectionid, searchstring, country_code, exactfil
         })
     });
     let ret1 = await response.json();
+    */
     console.log(ret1.message);
     if (ret1.error === true) {
         alert(ret1.message);
@@ -532,8 +816,14 @@ async function showGeonamesInMap(sectionid, searchstring, country_code, exactfil
     }
 }
 
+
+
+
 async function showCandidates(sectionid, searchstring, country_code, latitude, longitude, distance) {
+
     if (!(typeof searchstring === "string" && searchstring === "*cookie")) {
+        let ret1 = await showGeoRecords(sectionid, searchstring, country_code, false, latitude, longitude, distance);
+        /*
         let ret = {};
         let sql = "";
         sql += " SELECT KLIGEONAMES.geonameid, KLIGEONAMES.name, KLIGEONAMES.latitude, KLIGEONAMES.longitude,";
@@ -628,6 +918,7 @@ async function showCandidates(sectionid, searchstring, country_code, latitude, l
             })
         });
         let ret1 = await response.json();
+        */
         console.log(ret1.message);
         if (ret1.error === true) {
             alert(ret1.message);
