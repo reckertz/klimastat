@@ -1314,6 +1314,13 @@ function createLocation() {
                             yAxisID: "y",
                             data: []
                         }
+                        if (["TMAX", "TMIN"].includes(variable)) {
+                            dataset.dimension = "celsius";
+                        } else if (["PRCP"].includes(variable)) {
+                            dataset.dimension = "liter";
+                        } else if (["SNOW", "SNWD"].includes(variable)) {
+                            dataset.dimension = "mm";
+                        }
                         for (let record of records) {
                             if (dataset.datakey === record.key) {
                                 // Daten übernehmen
@@ -1649,13 +1656,6 @@ function createLocation() {
             points: chart.data.datasets.map(ds => ds.data?.length)
         });
     }
-
-
-    async function pause(ms = 50) {
-        return new Promise(resolve => {
-            setTimeout(resolve, ms);
-        });
-    };
 
 
     function checkChart(chart) {
@@ -2535,6 +2535,8 @@ function createLocation() {
         </table>
     `;
     }
+
+
 
     $(document).on("click", "button.kli3020sciencedata", async function (evt) {
         evt.preventDefault();
@@ -4227,9 +4229,7 @@ $(document).on("click", ".dataparameters", async function (evt) {
         currentConfig = {
             yscaling: "all",  // each
             temperaturedimension: "celsius",
-            legend: false,
-            points: false,
-            fixedScale: true
+            checkdata: false
         };
         $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
         //location.config = structuredClone(currentConfig);
@@ -4247,8 +4247,8 @@ $(document).on("click", ".dataparameters", async function (evt) {
         // feststellen instance aus globalThis.locationInstances über pageid - siehe oben
         // feststellen graph über canvasid (aus pageid + "canvas")
         let graph = Chart.getChart(pageid + "canvas");
-
-        doyscaling(graph, currentConfig.yscaling, currentConfig.temperaturedimension, oldConfig);
+        $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
+        doyscaling(graph);
 
         graph.update("none");
         let oldaxis = $("#" + pageid + "buttonslabels").find("span").first().text();
@@ -4257,14 +4257,14 @@ $(document).on("click", ".dataparameters", async function (evt) {
             $("#" + pageid + "buttonslabels").find("span").first().text(newaxis);
         }
         // Tabelle ausgeben bzw. refresh - geht immer auf den aktuellen Stand
-        $page.attr("config", encodeURIComponent(JSON.stringify(currentConfig)));
+
     }
 });
 
 
-function updateButtonsFromDatasets(canvasid, graph) {
+async function updateButtonsFromDatasets(canvasid, graph) {
     graph.update("none");
-    pause(50);
+    await pause(50);
     let pageid = canvasid.replace("canvas", "");
     let buttoncontainerid = pageid + "buttons";
     /**
@@ -4307,15 +4307,17 @@ function doyscaling(graph) {
     // yscaling each oder all, each für visible, all für alle
     // Loop über datasets, Filter TMAX; TMIN, Umrechnen, dimension eintragen
     // crits.minmax.TMAXTMIN.min und max, dann imin, imax, minstationkey, maxstationkey
+    // dazu Umrechnung kelvin und celsius nach Vorgabe und dataset.dimension, wo es zutrifft
+    // robuste Lösung: zwei Loops über datasets!!! erst celsius/kelvin, dann yscaling
     let canvasid = graph.canvas.id;
     let pageid = canvasid.replace("canvas", "");
     let pageconfig = $("#" + pageid).attr("config");
     pageconfig = decodeURIComponent(pageconfig);
-    pageconfig = JSON.parses(pageconfig);
+    pageconfig = JSON.parse(pageconfig);
 
     let superconfig = $("button.superconfig").attr("config");
     superconfig = decodeURIComponent(superconfig);
-    superconfig = JSON.parses(superconfig);
+    superconfig = JSON.parse(superconfig);
     /*
     config = JSON.stringify({
         buttons: "sel",
@@ -4335,25 +4337,13 @@ function doyscaling(graph) {
     } else if (typeof superconfig !== "undefined" && superconfig.temperaturedimension !== "undefined") {
         config.temperaturedimension = superconfig.temperaturedimension;
     }
-    let crits = {
-        minmax: {}
-    };
-    let iset = -1;
+    /**
+     * Umrechnen celsius und kelvin
+     */
     for (let dataset of graph.data.datasets) {
-        iset++;
-        if (dataset.check === "hyde") {
-            continue;
-        }
-        if (yscaling === "each") {  // each, all
-            if (graph.isDatasetVisible(iset) === false) {
-                continue;
-            }
-        }
-        let minmaxvar = dataset.variable;
-        let scaleid = dataset.yAxisID;
         if (["TMAX", "TMIN"].includes(dataset.variable)) {
-            minmaxvar = "TMAXTMIN";
-            if (temperaturedimension !== oldConfig.temperaturedimension) {
+
+            if (config.temperaturedimension !== dataset.dimension) {
                 for (let i = 0; i < dataset.data.length; i++) {
                     let value = dataset.data[i];
                     if (dataset.data.length === 2) {
@@ -4361,12 +4351,11 @@ function doyscaling(graph) {
                         value = dataset.data[i].y;
                     }
                     if (value !== null) {
-                        if (temperaturedimension === "celsius") {
+                        if (config.temperaturedimension === "celsius") {
                             value = parseFloat(value) - 273.15;
-                        } else if (temperaturedimension === "kelvin") {
+                        } else if (config.temperaturedimension === "kelvin") {
                             value = parseFloat(value) + 273.15;
                         }
-
                         if (dataset.data.length === 2) {
                             // spezieller Fall mi x/y
                             dataset.data[i].y = value;
@@ -4375,6 +4364,7 @@ function doyscaling(graph) {
                         }
                     }
                 }
+                dataset.dimension = config.temperaturedimension;
                 // neuberechnung dataset.custom von getTrivial und getregression
                 let regdata = [];
                 let oldcustom = structuredClone(dataset.custom);
@@ -4395,11 +4385,21 @@ function doyscaling(graph) {
                 dataset.custom.yIntercept = result.yIntercept;
                 let erg = kli6900.getTrivial(dataset.data, false, false);   // doround, korr
                 dataset.custom = Object.assign(dataset.custom, erg, true);
-                dataset.custom.dimension = temperaturedimension;
-                console.log(oldcustom);
-                console.log(dataset.custom);
+                dataset.custom.dimension = config.temperaturedimension;
             }
         }
+    }
+    let crits = {
+        minmax: {}
+    };
+    let iset = -1;
+    for (let dataset of graph.data.datasets) {
+        iset++;
+        if (dataset.check === "hyde") {
+            continue;
+        }
+        let minmaxvar = dataset.variable;
+        let scaleid = dataset.yAxisID;
         if (typeof crits.minmax[scaleid] === "undefined") {
             crits.minmax[scaleid] = {
                 min: null,
@@ -4439,7 +4439,7 @@ function doyscaling(graph) {
         graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
         graph.scales[scaleid].suggestedMin = crits.minmax[scaleid].min;
         graph.scales[scaleid].suggestedMax = crits.minmax[scaleid].max;
-        if (temperaturedimension === "kelvin") {
+        if (config.temperaturedimension === "kelvin") {
             graph.options.scales[scaleid].min = 0;
             graph.options.scales[scaleid].max = crits.minmax[scaleid].max;
             graph.scales[scaleid].suggestedMin = 0;
@@ -4532,6 +4532,13 @@ $(document).on("toggle", ".article-menu", function () {
 $(document).on("click", ".article-menu summary", function () {
     $(".article-menu").not($(this).parent()).prop("open", false);
 });
+
+
+async function pause(ms = 50) {
+    return new Promise(resolve => {
+        setTimeout(resolve, ms);
+    });
+};
 
 export {
     createLocation,

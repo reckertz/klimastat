@@ -83,7 +83,6 @@ async function copyArray2Window(elements, title = "Auszug", config) {
             config = {
                 buttons: "sel",
                 yscaling: "each",
-
             };
         }
 
@@ -148,12 +147,46 @@ async function convertElement(source, config) {
         }
     }
     if (typeof source.tagName !== "undefined") {
+        /*
+        if (source.tagName.toLowerCase() === "span") {
+            source.style.color = "black";
+            if (source.textContent === okletter) {
+                debugger;
+                //source.textContent = ".. " + source.textContent;
+
+                let buttonhtml = "<span>&nbsp;&nbsp;</span><span style='display:inline;margin:5px;background-color:white;color:black;'>";
+                buttonhtml += okletter;
+                buttonhtml += "</span>";
+                buttonhtml += "<span>&nbsp;&nbsp;</span>";
+                source.innerHTML = buttonhtml;
+                source.paddingLeft = 20;
+            }
+        }
+        */
         if (source.tagName.toLowerCase() === "button") {
             //button alle weg außer:  datasetfilter mit varname=stationkey und okletter in span
-
             if ($(source).attr("varname") === "stationkey" || config.buttons === "sel") {
                 let status = $(source).find("span").first().text();
-                if (status !== okletter) {
+                if (status === okletter) {
+                    const clone = source.cloneNode(true);
+                    clone.removeAttribute("style");
+                    clone.removeAttribute("class");
+                    //$(obj).children("span").eq(0).css("color", "red");   // erstes span
+                    let text = $(clone).children("span").eq(1).text();
+                    $(clone).children("span").eq(0).css("color", "black");   // erstes span
+                    $(clone).children("span").eq(1).css("color", "black");  // zweites span
+                    let buttonhtml = "<span>&nbsp;&nbsp;</span>";
+                    buttonhtml += "<span style='display:inline;margin:5px;background-color:white;color:black;'>";
+                    buttonhtml += okletter;
+                    buttonhtml += "</span>";
+                    //buttonhtml += "<span></span>";
+                    buttonhtml += "<span style='display:inline;margin:5px;background-color:white;color:black;'>";
+                    buttonhtml += text;
+                    buttonhtml += "</span>";
+                    buttonhtml += "<span>&nbsp;&nbsp;</span>";
+                    clone.innerHTML = buttonhtml;
+                    return clone;
+                } else {
                     return null;
                 }
             } else {
@@ -163,8 +196,8 @@ async function convertElement(source, config) {
     }
 
     try {
-        console.log(source.tagName);
-        console.log($(source).css("color"), $(source).css("backgroundColor"));
+        //console.log(source.tagName);
+        //console.log($(source).css("color"), $(source).css("backgroundColor"));
     } catch (err) {
         return source.cloneNode();
     }
@@ -216,6 +249,14 @@ async function convertElement(source, config) {
     for (const child of source.childNodes) {
         const converted = await convertElement(child, config);
         if (converted) {
+            /*
+            if (converted.nodeType === 3) {
+                // reiner Textknoten
+                if (converted.textContent.includes(okletter)) {
+                    converted.textContent = "   " + okletter;
+                }
+            }
+            */
             clone.appendChild(converted);
         }
     }

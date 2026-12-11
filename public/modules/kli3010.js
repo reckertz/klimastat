@@ -76,7 +76,6 @@ async function show(screenConfig, hook) {
                     let $refbutton = $(this);
                     let config = await reportConfigDialog($refbutton);
                     // buttons: "sel"; science: true; table: true
-                    debugger;
                     let instances = globalThis.locationInstances;
                     let icol = -1;
                     for (let instance of instances) {
@@ -85,19 +84,36 @@ async function show(screenConfig, hook) {
                         for (let article of articles) {
                             let header = $(article).find("div.article-header").find("span").first().text();
                             //articlearray.push($(article).attr("id"));
+                            // Hinweis: in der initialen Anzeige einer page gibt es noch keine config
+                            // diese wird erst bei expliziter dialog-Eingabe gesetzt, daher hier Defaults setzen
                             let pageid = $(article).attr("id");
                             let $page = $("#" + pageid);
+                            // Vererben der globalen Vorgaben auf die page-Vorgaben
+                            let pageconfig = $page.attr("config");
+                            if (typeof pageconfig === "undefined") {
+                                pageconfig = {
+                                    yscaling: "all",
+                                    temperaturedimension: "celsius",
+                                    checkdata: false
+                                };
+                            } else {
+                                pageconfig = decodeURIComponent(pageconfig);
+                                pageconfig = JSON.parse(pageconfig);
+                            }
+                            pageconfig.yscaling = config.yscaling;
+                            pageconfig.temperaturedimension = config.temperaturedimension;
+                            $page.attr("config", encodeURIComponent(JSON.stringify(pageconfig)));
                             //<button class="btn btn-sm btn-warning kli3020sciencedata datasetclass0" containerid="dp1279370buttons" canvasid="dp1279370canvas" title="Wissenschaftlicer Vergleich zur Klimaentwicklung" style="margin: 5px; padding: 0px;">Science</button>
                             let graph = Chart.getChart(pageid + "canvas");
                             let oldConfig = structuredClone(config);
-                            pageService.doyscaling(graph, config.yscaling, config.temperaturedimension, oldConfig);
+                            pageService.doyscaling(graph);
                             graph.update("none");
                             $page.find("button.kli3020sciencedata").trigger("click");
                             // doyscaling(dataset, yscaling)
                             console.log(header);
                         }
                     }
-
+                    // jetzt kommt das eigentliche Reporting
                     let target = document.getElementById("application");
                     icol = -1;
                     let articlearray = [];
@@ -111,6 +127,7 @@ async function show(screenConfig, hook) {
                             console.log(header);
                         }
                     }
+                    debugger;
                     await exportService.copyArray2Window(articlearray, "Gesamtdarstellung", config);
 
                 }
@@ -223,7 +240,7 @@ async function show(screenConfig, hook) {
             if (searchstations === true) {
                 ret = await showGeonamesInMap(sectionid, searchstring, country_code, exactfilter);
             }
-            debugger;
+
             ret = await showGeonamesInMap(sectionid, searchstring, country_code, exactfilter);
             return ret;
         }
@@ -350,6 +367,8 @@ async function reportConfigDialog($refbutton) {
         groups,
         currentConfig
     );
+
+    $refbutton.attr("config", encodeURIComponent(JSON.stringify(result)));
     configDialog.close();
     return result;
 }
@@ -560,7 +579,6 @@ async function showGeoRecords(sectionid, searchstring, country_code, exactfilter
 * @returns {any} - Anzeige in der Worldmap und Event für Folgeschritte
 */
 async function showGeonamesInMap(sectionid, searchstring, country_code, exactfilter) {
-    debugger;
 
     let ret1 = await showGeoRecords(sectionid, searchstring, country_code, exactfilter);
 
