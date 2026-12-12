@@ -29,6 +29,7 @@ let themePromise;
 
 // addQualityPage ist noch ein Thema
 let climateThemes = [
+    ["Voronoi-Wetter", "temperatur.png", ["VO_TMAX_avg"]],
     ["Temperatur", "temperatur.png", ["ZR_TMAX_avg", "ZR_TMAX_avg_reg", "ZR_TMIN_avg", "ZR_TMIN_avg_reg", "CP_TMAXTMIN_avg_reg", "ZR_DTR_avg", "ZR_DTR_avg_reg"]],
     ["Regen", "niederschlag.png", ["ZR_PRCP_kum", "ZR_PRCP_kum_reg"]],
     ["Schnee", "schnee.png", ["ZR_SNOW_kum", "ZR_SNOW_kum_reg", "ZR_SNWD_kum", "ZR_SNWD_kum_reg"]],

@@ -1,6 +1,7 @@
 /**
  * kli3020.js Module für die Topics einer location
  */
+import { voronoi } from "/modules/voronoi.js";
 import { createConfigDialog } from "/modules/configDialog.js";
 const configDialog = createConfigDialog();
 
@@ -96,6 +97,9 @@ function createLocation() {
     let topicParms = [
 
         ["Qualitycontrol", addQualityPage, "yeardata", "TMAX", "avg", "max", "min", "", "QC_TMAX_avg"],
+
+        ["Voronoi-Animation", addVoronoiPage, "yeardata", "TMAX,PRCP,SNOW|SNWD", "avg", "min", "max", "", "VO_TMAX_avg"],
+
 
         //["Zeitreihe", addMultiPage, "yeardata", "TMAX,TMIN", "avg", "max", "min", "", "ZR_TMAX_avg"],
         //["Trendanalyse", addStandardPage, "yeardata", "TMAX", "avg_reg", "", "", "", "ZR_TMAX_avg_reg"],
@@ -1161,6 +1165,174 @@ function createLocation() {
         return datasets;
     }
 
+    async function addVoronoiPage($page, mode, location, geosets, topicParm) {
+        let pageid = $page.attr("id");
+        let oldchartid = pageid + "chart";
+        $("#" + oldchartid).remove();
+        // ["Voronoi-Animation", addVoronoiPage, "yeardata", "TMAX,PRCP,SNOW|SNWD", "avg", "min", "max", "", "VO_TMAX_avg"],
+        let [title, dummy, datasource, variables, method, altmethod1, altmethod2, hydevar, helpkey] = topicParm;
+        let passParm = [title, null, datasource, variables, method, altmethod1, altmethod2, hydevar, helpkey];
+        // erst mal zum Testen
+        variables = variables.split(",");
+        variables = ["TMAX", "PRCP", "SNWD"];
+
+        let fromyear = 1950;
+        let toyear = 2019;
+        let xlabels = [];
+        let yearArray = [];
+        for (let iyear = fromyear; iyear <= toyear; iyear++) {
+            xlabels.push("" + iyear);
+            yearArray.push(iyear);
+        }
+        let anz = xlabels.length;
+
+        let topicstring = title + "_" + datasource + "_" + variables + "_" + method;
+
+        for (let variable of Object.keys(extdays)) {
+            for (let critical of Object.keys(extdays[variable])) {
+                console.log(variable, critical, Object.keys(extdays[variable][critical].stations).length);
+            }
+        }
+        debugger;
+        // reminder yearArray
+        let stationcontrol = {}; //stationkey mit: {stationname: "Bonn", latitude: 50.73, longitude: 7.10}
+        let backgroundData = {}; // stationkey mit [] yearvalues
+        let outerCircleData = {};
+        let innerCircleData = {};
+
+        let datasets = [];
+        let ivar = -1;
+        for (let variable of variables) {
+            ivar++;
+            let data = {};
+            if (["TMAX", "TMIN", "PRCP", "SNWD", "SNOW", "DTR"].includes(variable)) {
+                let variableParm = structuredClone(passParm);
+                variableParm[3] = variable;
+                data = variableData2Vector(variableParm);
+            } else if (typeof criticalDays[variable] !== "undefined") {
+                let variableParm = structuredClone(passParm);
+                variableParm[3] = variable;
+                data = criticalDays2Vector(variableParm);
+            } else {
+                kli6900.putMessage("falsche Vorgabe in " + variables, 3);
+                continue;
+            }
+            if (ivar === 0) {
+                backgroundData = structuredClone(data);
+            } else if (ivar === 1) {
+                innerCircleData = structuredClone(data);
+            } else if (ivar === 2) {
+                outerCircleData = structuredClone(data);
+            }
+        }
+        debugger;
+        let voronoiConfig = {
+            interval: 500,
+            maxRadius: 30,
+            heightRatio: 0.8,
+
+            reference: [1950, 1979],
+
+            backgroundLabel: "TMAXavg",
+            backgroundUnit: "°C",
+
+            outerLabel: "PRCPkum",
+            outerUnit: "mm",
+
+            innerLabel: "SNOWkum",
+            innerUnit: "mm"
+
+        };
+        let myVoronoi = voronoi(voronoiConfig);
+
+
+        myVoronoi.createVoronoi(
+            stationcontrol,
+            $page,
+            $page.width()
+        );
+        myVoronoi.configData(
+            backgroundData,
+            innerCircleData,
+            outerCircleData,
+            yearArray
+        );
+        myVoronoi.showVoronoi();
+        myVoronoi.startVoronoiAnimation();
+
+
+        function variableData2Vector(variableParm) {
+            let data = {};
+            let [title, dummy, datasource, variable, method, altmethod1, altmethod2, hydevar, helpkey] = variableParm;
+            // von addStandardPage
+            if (datasource === "yeardata" && ["TMAX", "TMIN", "DTR", "PRCP", "SNOW", "SNWD"].includes(variable) && ["avg", "kum"].includes(method)) {
+                let stations = geosets[0];
+                // Loop über die Stations
+                for (let station of stations) {
+                    for (let setmethod of [method]) {
+                        if (setmethod === "") continue;
+                        let stationkey = station.source + "_" + station.stationid;
+                        if (typeof stationcontrol[stationkey] === "undefined") {
+                            stationcontrol[stationkey] = {
+                                stationname: station.locname,
+                                latitude: parseFloat(station.latitude),
+                                longitude: parseFloat(station.longitude)
+                            };
+                        }
+                        if (typeof data[stationkey] === "undefined") {
+                            data[stationkey] = [];
+                        }
+                        let recordkey = stationkey + "_" + variable;
+                        for (let record of records) {
+                            if (recordkey === record.key) {
+                                // Daten übernehmen
+                                for (let iyear = fromyear; iyear <= toyear; iyear++) {
+                                    if (typeof record.yeardata["" + iyear] === "undefined" || record.yeardata["" + iyear] === null) {
+                                        data[stationkey].push(null);
+                                        continue;
+                                    }
+                                    if (setmethod === "avg") {
+                                        data[stationkey].push(record.yeardata["" + iyear].avg); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "min") {
+                                        data[stationkey].push(record.yeardata["" + iyear].min); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "max") {
+                                        data[stationkey].push(record.yeardata["" + iyear].max); // evtl. runden
+                                        continue
+                                    }
+                                    if (setmethod === "kum") {
+                                        data[stationkey].push(record.yeardata["" + iyear].sum); // evtl. runden
+                                        continue
+                                    }
+                                }
+                            }
+                        }
+                        //const summe = data[stationkey].reduce((sum, zahl) => sum + Math.abs(zahl), 0);
+                        //if (summe === 0) continue;
+                    }
+                }
+            }
+            return data;
+        }
+
+
+
+
+        function criticalDays2Vector(variableParm) {
+            return [];
+        };
+
+
+
+
+
+    }
+
+
+
 
     async function addMultiPage($page, mode, location, geosets, topicParm) {
         let [title, dummy, datasource, variables, method, altmethod1, altmethod2, hydevar, helpkey] = topicParm;
@@ -1222,7 +1394,6 @@ function createLocation() {
                 kli6900.putMessage("falsche Vorgabe in " + variables, 3);
                 return;
             }
-
         }
         if (datasets.length === 0) {
             $page.find(".mychart").remove();
@@ -2381,7 +2552,10 @@ function createLocation() {
         const datasets = chart.data.datasets.filter(
             (ds, i) => chart.isDatasetVisible(i)
         );
-
+        if (datasets.length === 0) {
+            kli6900.putMessage("keine Daten in Anzeige vorhanden", 3);
+            return;
+        }
         // calculate row-header, first columns before data
         let rows = [];
         let headerfields = ["label", "variable", "method"];
